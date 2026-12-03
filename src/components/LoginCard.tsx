@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { AlertCircle, GraduationCap, Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 const GoogleIcon = () => (
@@ -45,9 +45,11 @@ const LoginCard = () => {
     <div className="flex min-h-svh items-center justify-center bg-muted/30 px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="grid h-12 w-12 place-items-center rounded-xl bg-red-700 text-white shadow-sm">
-            <GraduationCap className="h-6 w-6" />
-          </div>
+          <img
+            src="/cornell-seal.svg"
+            alt="Cornell University"
+            className="h-14 w-14"
+          />
           <h1 className="mt-4 text-2xl font-semibold tracking-tight">
             Project Showcase
           </h1>

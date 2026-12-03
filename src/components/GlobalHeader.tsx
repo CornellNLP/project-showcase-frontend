@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, GraduationCap } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { ProfileButton } from './ProfileButton';
 
 export function GlobalHeader() {
@@ -26,9 +26,11 @@ export function GlobalHeader() {
               to="/courses"
               className="flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-red-700 text-white shadow-sm">
-                <GraduationCap className="h-4 w-4" />
-              </span>
+              <img
+                src="/cornell-seal.svg"
+                alt=""
+                className="h-8 w-8 shrink-0"
+              />
               <span className="hidden text-sm font-semibold tracking-tight sm:block">
                 Project Showcase
               </span>
