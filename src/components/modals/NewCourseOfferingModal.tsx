@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Plus } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchCourses } from '@/store/thunks/coursesThunks';
 import { fetchSemesters } from '@/store/thunks/semestersThunks';
@@ -6,16 +7,21 @@ import { fetchCourseOfferings } from '@/store/thunks/courseOfferingsThunks';
 import { selectAllSemesters } from '@/store/selectors/semestersSelectors';
 import { selectAllCourses } from '@/store/selectors/coursesSelectors';
 import { services } from '@/services';
+import type { CourseOffering } from '@/services';
 import { Modal, ModalFooter } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { CustomSelect } from '@/components/ui/custom-select';
 import { formatSemesterShortName } from '@/lib/semesterUtils';
+import { getApiErrorMessage } from '@/lib/apiError';
 
 interface NewCourseOfferingModalProps {
   isOpen: boolean;
   onClose: () => void;
   onNewCourseClick?: () => void;
   onNewSemesterClick?: () => void;
+  presetCourseId?: string | null;
+  presetSemesterId?: string | null;
+  onCreated?: (offering: CourseOffering) => void;
 }
 
 interface FormData {
@@ -34,6 +40,9 @@ export const NewCourseOfferingModal: React.FC<NewCourseOfferingModalProps> = ({
   onClose,
   onNewCourseClick,
   onNewSemesterClick,
+  presetCourseId,
+  presetSemesterId,
+  onCreated,
 }) => {
   const dispatch = useAppDispatch();
   const courses = useAppSelector(selectAllCourses); // Course templates (no semester)
@@ -53,6 +62,21 @@ export const NewCourseOfferingModal: React.FC<NewCourseOfferingModalProps> = ({
       dispatch(fetchSemesters());
     }
   }, [isOpen, dispatch]);
+
+  // A course/semester created from inside this modal is selected automatically.
+  useEffect(() => {
+    if (presetCourseId) {
+      setFormData((prev) => ({ ...prev, courseId: presetCourseId }));
+      setErrors((prev) => ({ ...prev, courseId: undefined }));
+    }
+  }, [presetCourseId]);
+
+  useEffect(() => {
+    if (presetSemesterId) {
+      setFormData((prev) => ({ ...prev, semesterId: presetSemesterId }));
+      setErrors((prev) => ({ ...prev, semesterId: undefined }));
+    }
+  }, [presetSemesterId]);
 
   // Courses are already templates (no semester), so just sort them
   const courseTemplates = [...courses].sort((a, b) => {
@@ -99,8 +123,7 @@ export const NewCourseOfferingModal: React.FC<NewCourseOfferingModalProps> = ({
     setErrors({});
 
     try {
-      // Create course offering using the new endpoint
-      await services.courseOfferings.create({
+      const response = await services.courseOfferings.create({
         courseId: parseInt(formData.courseId),
         semesterId: parseInt(formData.semesterId),
       });
@@ -108,22 +131,17 @@ export const NewCourseOfferingModal: React.FC<NewCourseOfferingModalProps> = ({
       // Refresh course offerings so the new offering appears in the list
       await dispatch(fetchCourseOfferings(undefined));
 
-      // Refresh course templates (though they won't change)
-      await dispatch(fetchCourses());
+      onCreated?.(response.data);
 
       // Reset form and close modal on success
       setFormData({
         courseId: '',
         semesterId: '',
       });
-      // Don't close modal until request completes successfully
       onClose();
     } catch (error) {
       setErrors({
-        general:
-          error instanceof Error
-            ? error.message
-            : 'Failed to create course offering',
+        general: getApiErrorMessage(error, 'Failed to create course offering'),
       });
     } finally {
       setIsSubmitting(false);
@@ -173,14 +191,21 @@ export const NewCourseOfferingModal: React.FC<NewCourseOfferingModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Create New Course Offering"
+      title="New course offering"
       size="md"
       zIndex={50}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <p className="text-sm text-muted-foreground">
+          An offering adds an existing course template to a semester.
+        </p>
+
         {errors.general && (
-          <div className="rounded-md bg-red-50 border border-red-200 p-3">
-            <p className="text-sm text-red-600">{errors.general}</p>
+          <div
+            role="alert"
+            className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+          >
+            {errors.general}
           </div>
         )}
 
@@ -190,14 +215,26 @@ export const NewCourseOfferingModal: React.FC<NewCourseOfferingModalProps> = ({
             onChange={(value) => handleFieldChange('courseId', value)}
             options={courseOptions}
             placeholder="Select a course"
-            label="Course *"
-            showAddButton={true}
-            onAddClick={handleNewCourseClick}
-            addButtonText="Add New Course"
+            label="Course template *"
           />
           {errors.courseId && (
-            <p className="mt-1 text-sm text-red-600">{errors.courseId}</p>
+            <p className="mt-1 text-sm text-destructive">{errors.courseId}</p>
           )}
+          <div className="mt-2 flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+            <span>
+              {courseTemplates.length === 0
+                ? 'No course templates yet.'
+                : "Can't find it?"}
+            </span>
+            <button
+              type="button"
+              onClick={handleNewCourseClick}
+              className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Create a course template
+            </button>
+          </div>
         </div>
 
         <div>
@@ -207,13 +244,23 @@ export const NewCourseOfferingModal: React.FC<NewCourseOfferingModalProps> = ({
             options={semesterOptions}
             placeholder="Select a semester"
             label="Semester *"
-            showAddButton={true}
-            onAddClick={handleNewSemesterClick}
-            addButtonText="Add New Semester"
           />
           {errors.semesterId && (
-            <p className="mt-1 text-sm text-red-600">{errors.semesterId}</p>
+            <p className="mt-1 text-sm text-destructive">{errors.semesterId}</p>
           )}
+          <div className="mt-2 flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+            <span>
+              {semesters.length === 0 ? 'No semesters yet.' : 'Need a new term?'}
+            </span>
+            <button
+              type="button"
+              onClick={handleNewSemesterClick}
+              className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Create a semester
+            </button>
+          </div>
         </div>
 
         <ModalFooter>
@@ -226,7 +273,7 @@ export const NewCourseOfferingModal: React.FC<NewCourseOfferingModalProps> = ({
             Cancel
           </Button>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Creating...' : 'Create Offering'}
+            {isSubmitting ? 'Creating…' : 'Create offering'}
           </Button>
         </ModalFooter>
       </form>

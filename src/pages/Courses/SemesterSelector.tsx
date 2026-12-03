@@ -8,7 +8,6 @@ interface SemesterSelectorProps {
   semesters: Semester[] | null;
   isAdmin: boolean;
   onSemesterChange: (semesterId: string) => void;
-  onAddSemester: () => void;
   onEditSemester: (semester: Semester) => void;
 }
 
@@ -17,7 +16,6 @@ export function SemesterSelector({
   semesters,
   isAdmin,
   onSemesterChange,
-  onAddSemester,
   onEditSemester,
 }: SemesterSelectorProps) {
   const handleEditClick = () => {
@@ -40,7 +38,7 @@ export function SemesterSelector({
     : [];
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <CustomSelect
         value={selectedSemesterId || ''}
         onChange={onSemesterChange}
@@ -52,10 +50,7 @@ export function SemesterSelector({
           })),
         ]}
         placeholder="Select a semester"
-        showAddButton={isAdmin}
-        onAddClick={onAddSemester}
-        addButtonText="Add New Semester"
-        className="w-80"
+        className="w-full sm:w-80"
       />
 
       {/* Edit Semester Button - Only show when a semester is selected and user is admin */}
@@ -64,7 +59,7 @@ export function SemesterSelector({
           size="sm"
           variant="outline"
           onClick={handleEditClick}
-          className="h-10 border-red-700 text-red-700 hover:bg-red-700 hover:text-white"
+          className="h-10"
         >
           Edit Semester
         </Button>

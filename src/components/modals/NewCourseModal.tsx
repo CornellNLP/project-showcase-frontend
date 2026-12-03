@@ -3,11 +3,13 @@ import { useAppDispatch } from '@/store/hooks';
 import { createCourse, fetchCourses } from '@/store/thunks/coursesThunks';
 import { Modal, ModalFooter } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
+import { getApiErrorMessage } from '@/lib/apiError';
+import type { Course } from '@/services';
 
 interface NewCourseModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (course: Course) => void;
 }
 
 interface FormData {
@@ -23,6 +25,12 @@ interface FormErrors {
   general?: string;
 }
 
+const emptyForm = (): FormData => ({
+  department: '',
+  number: '',
+  name: '',
+});
+
 export const NewCourseModal: React.FC<NewCourseModalProps> = ({
   isOpen,
   onClose,
@@ -30,25 +38,19 @@ export const NewCourseModal: React.FC<NewCourseModalProps> = ({
 }) => {
   const dispatch = useAppDispatch();
 
-  const [formData, setFormData] = useState<FormData>({
-    department: '',
-    number: '',
-    name: '',
-  });
+  const [formData, setFormData] = useState<FormData>(emptyForm);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
 
-    // Validate department
     if (!formData.department.trim()) {
       newErrors.department = 'Department is required';
     } else if (formData.department.trim().length < 2) {
       newErrors.department = 'Department must be at least 2 characters';
     }
 
-    // Validate course number
     if (!formData.number.trim()) {
       newErrors.number = 'Course number is required';
     } else {
@@ -59,7 +61,6 @@ export const NewCourseModal: React.FC<NewCourseModalProps> = ({
       }
     }
 
-    // Validate course name
     if (!formData.name.trim()) {
       newErrors.name = 'Course name is required';
     } else if (formData.name.trim().length < 3) {
@@ -72,9 +73,11 @@ export const NewCourseModal: React.FC<NewCourseModalProps> = ({
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    // Clear error when user starts typing
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+    if (errors.general) {
+      setErrors((prev) => ({ ...prev, general: undefined }));
     }
   };
 
@@ -89,7 +92,7 @@ export const NewCourseModal: React.FC<NewCourseModalProps> = ({
     setErrors({});
 
     try {
-      await dispatch(
+      const created = await dispatch(
         createCourse({
           department: formData.department.trim(),
           number: parseInt(formData.number.trim()),
@@ -97,27 +100,14 @@ export const NewCourseModal: React.FC<NewCourseModalProps> = ({
         })
       ).unwrap();
 
-      // Refresh courses before closing modal
       await dispatch(fetchCourses());
 
-      // Reset form and close modal on success
-      setFormData({
-        department: '',
-        number: '',
-        name: '',
-      });
-      
-      // Call success callback if provided (e.g., to refresh course offering modal)
-      if (onSuccess) {
-        onSuccess();
-      }
-      
-      // Don't close modal until request completes successfully
+      setFormData(emptyForm());
+      onSuccess?.(created);
       onClose();
     } catch (error) {
       setErrors({
-        general:
-          error instanceof Error ? error.message : 'Failed to create course',
+        general: getApiErrorMessage(error, 'Failed to create course'),
       });
     } finally {
       setIsSubmitting(false);
@@ -126,28 +116,37 @@ export const NewCourseModal: React.FC<NewCourseModalProps> = ({
 
   const handleClose = () => {
     if (!isSubmitting) {
-      setFormData({
-        department: '',
-        number: '',
-        name: '',
-      });
+      setFormData(emptyForm());
       setErrors({});
       onClose();
     }
   };
 
+  const inputClass = (hasError: boolean) =>
+    `w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+      hasError ? 'border-destructive' : 'border-input'
+    }`;
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Create New Course"
+      title="New course template"
       size="md"
       zIndex={60}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
+        <p className="text-sm text-muted-foreground">
+          Course templates are reused across semesters. Create an offering to
+          add this course to a term.
+        </p>
+
         {errors.general && (
-          <div className="rounded-md bg-red-50 border border-red-200 p-3">
-            <p className="text-sm text-red-600">{errors.general}</p>
+          <div
+            role="alert"
+            className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+          >
+            {errors.general}
           </div>
         )}
 
@@ -155,7 +154,7 @@ export const NewCourseModal: React.FC<NewCourseModalProps> = ({
           <div>
             <label
               htmlFor="department"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="mb-1 block text-sm font-medium text-foreground"
             >
               Department *
             </label>
@@ -166,37 +165,52 @@ export const NewCourseModal: React.FC<NewCourseModalProps> = ({
               onChange={(e) =>
                 handleInputChange('department', e.target.value.toUpperCase())
               }
-              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                errors.department ? 'border-red-300' : 'border-gray-300'
-              }`}
-              placeholder="e.g., CS, MATH, PHYS"
+              className={inputClass(Boolean(errors.department))}
+              aria-invalid={Boolean(errors.department)}
+              aria-describedby={
+                errors.department ? 'department-error' : undefined
+              }
+              placeholder="e.g., CS, MATH, INFO"
+              maxLength={8}
+              autoComplete="off"
               disabled={isSubmitting}
+              autoFocus
             />
             {errors.department && (
-              <p className="mt-1 text-sm text-red-600">{errors.department}</p>
+              <p
+                id="department-error"
+                className="mt-1 text-sm text-destructive"
+              >
+                {errors.department}
+              </p>
             )}
           </div>
 
           <div>
             <label
               htmlFor="number"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="mb-1 block text-sm font-medium text-foreground"
             >
-              Course Number *
+              Course number *
             </label>
             <input
               type="text"
               id="number"
               value={formData.number}
               onChange={(e) => handleInputChange('number', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                errors.number ? 'border-red-300' : 'border-gray-300'
-              }`}
-              placeholder="e.g., 3110, 4780"
+              className={inputClass(Boolean(errors.number))}
+              aria-invalid={Boolean(errors.number)}
+              aria-describedby={errors.number ? 'number-error' : undefined}
+              placeholder="e.g., 4300"
+              inputMode="numeric"
+              maxLength={4}
+              autoComplete="off"
               disabled={isSubmitting}
             />
             {errors.number && (
-              <p className="mt-1 text-sm text-red-600">{errors.number}</p>
+              <p id="number-error" className="mt-1 text-sm text-destructive">
+                {errors.number}
+              </p>
             )}
           </div>
         </div>
@@ -204,23 +218,27 @@ export const NewCourseModal: React.FC<NewCourseModalProps> = ({
         <div>
           <label
             htmlFor="name"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="mb-1 block text-sm font-medium text-foreground"
           >
-            Course Name *
+            Course name *
           </label>
           <input
             type="text"
             id="name"
             value={formData.name}
             onChange={(e) => handleInputChange('name', e.target.value)}
-            className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-              errors.name ? 'border-red-300' : 'border-gray-300'
-            }`}
-            placeholder="e.g., Data Structures and Functional Programming"
+            className={inputClass(Boolean(errors.name))}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? 'name-error' : undefined}
+            placeholder="e.g., Language and Information"
+            maxLength={120}
+            autoComplete="off"
             disabled={isSubmitting}
           />
           {errors.name && (
-            <p className="mt-1 text-sm text-red-600">{errors.name}</p>
+            <p id="name-error" className="mt-1 text-sm text-destructive">
+              {errors.name}
+            </p>
           )}
         </div>
 
@@ -234,7 +252,7 @@ export const NewCourseModal: React.FC<NewCourseModalProps> = ({
             Cancel
           </Button>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Creating...' : 'Create Course'}
+            {isSubmitting ? 'Creating…' : 'Create course'}
           </Button>
         </ModalFooter>
       </form>

@@ -244,17 +244,17 @@ function UsageCalendar({
   return (
     <div
       ref={ref}
-      className="absolute z-30 mt-1 w-72 rounded-xl border border-gray-200 bg-white p-4 shadow-xl"
+      className="absolute z-30 mt-1 w-72 rounded-xl border border-border bg-white p-4 shadow-xl"
     >
       {/* Month navigation */}
       <div className="mb-3 flex items-center justify-between">
         <button
           onClick={() => setViewDate(new Date(year, month - 1, 1))}
-          className="rounded p-1 hover:bg-gray-100 transition-colors"
+          className="rounded p-1 hover:bg-muted transition-colors"
         >
-          <ChevronLeft className="h-4 w-4 text-gray-500" />
+          <ChevronLeft className="h-4 w-4 text-muted-foreground" />
         </button>
-        <span className="text-xs font-semibold text-gray-700">
+        <span className="text-xs font-semibold text-foreground">
           {viewDate.toLocaleString('default', {
             month: 'long',
             year: 'numeric',
@@ -262,16 +262,16 @@ function UsageCalendar({
         </span>
         <button
           onClick={() => setViewDate(new Date(year, month + 1, 1))}
-          className="rounded p-1 hover:bg-gray-100 transition-colors"
+          className="rounded p-1 hover:bg-muted transition-colors"
         >
-          <ChevronRight className="h-4 w-4 text-gray-500" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </button>
       </div>
 
       {/* Day-of-week headers */}
       <div className="mb-1 grid grid-cols-7 text-center">
         {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((label) => (
-          <div key={label} className="text-xs font-medium text-gray-400">
+          <div key={label} className="text-xs font-medium text-muted-foreground">
             {label}
           </div>
         ))}
@@ -400,8 +400,8 @@ function UsageCalendar({
                   ? 'hover:ring-2 hover:ring-blue-400 hover:ring-offset-1'
                   : '',
                 !hasUsageColor && !isFuture(date)
-                  ? 'bg-gray-50 text-gray-600'
-                  : 'text-gray-800',
+                  ? 'bg-muted/50 text-muted-foreground'
+                  : 'text-foreground',
               )}
             >
               {date.getDate()}
@@ -412,7 +412,7 @@ function UsageCalendar({
 
       {/* Legend */}
       <div className="mt-3 flex items-center justify-end gap-1.5">
-        <span className="text-xs text-gray-400">Less</span>
+        <span className="text-xs text-muted-foreground">Less</span>
         {[0.05, 0.25, 0.5, 0.75, 1].map((r) => (
           <div
             key={r}
@@ -420,7 +420,7 @@ function UsageCalendar({
             style={{ backgroundColor: `rgba(37, 99, 235, ${0.15 + r * 0.85})` }}
           />
         ))}
-        <span className="text-xs text-gray-400">More</span>
+        <span className="text-xs text-muted-foreground">More</span>
       </div>
     </div>
   );
@@ -765,10 +765,10 @@ function SparkUsageChartsContent({
         ].map(({ label, value }) => (
           <div
             key={label}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-3"
+            className="rounded-lg border border-border bg-white px-4 py-3"
           >
-            <p className="text-xs font-medium text-gray-500">{label}</p>
-            <p className="mt-1 text-xl font-semibold text-gray-900">{value}</p>
+            <p className="text-xs font-medium text-muted-foreground">{label}</p>
+            <p className="mt-1 text-xl font-semibold text-foreground">{value}</p>
           </div>
         ))}
       </div>
@@ -778,7 +778,7 @@ function SparkUsageChartsContent({
         <div>
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h4 className="text-sm font-medium text-gray-700">
+              <h4 className="text-sm font-medium text-foreground">
                 {effectiveView === 'daily'
                   ? 'Daily Token Usage'
                   : 'Hourly Token Usage'}
@@ -788,24 +788,24 @@ function SparkUsageChartsContent({
                   <button
                     onClick={() => setWeekOffset((o) => o + 1)}
                     disabled={clampedOffset >= maxWeekOffset}
-                    className="rounded p-0.5 hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="rounded p-0.5 hover:bg-border disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                     aria-label="Previous week"
                   >
-                    <ChevronLeft className="h-4 w-4 text-gray-600" />
+                    <ChevronLeft className="h-4 w-4 text-muted-foreground" />
                   </button>
                   <button
                     onClick={() => setCalendarOpen((o) => !o)}
-                    className="min-w-[130px] rounded px-1.5 py-0.5 text-center text-xs text-gray-500 hover:bg-gray-100 transition-colors"
+                    className="min-w-[130px] rounded px-1.5 py-0.5 text-center text-xs text-muted-foreground hover:bg-muted transition-colors"
                   >
                     {weekLabel}
                   </button>
                   <button
                     onClick={() => setWeekOffset((o) => Math.max(0, o - 1))}
                     disabled={clampedOffset === 0}
-                    className="rounded p-0.5 hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="rounded p-0.5 hover:bg-border disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                     aria-label="Next week"
                   >
-                    <ChevronRight className="h-4 w-4 text-gray-600" />
+                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
                   </button>
                   {calendarOpen && (
                     <UsageCalendar
@@ -834,7 +834,7 @@ function SparkUsageChartsContent({
           </div>
 
           {variant === 'aggregated' && (
-            <p className="mb-3 text-xs text-gray-500">
+            <p className="mb-3 text-xs text-muted-foreground">
               Click anywhere on the chart to change which time bucket is shown
               below.
             </p>
@@ -886,23 +886,23 @@ function SparkUsageChartsContent({
                     const tpr =
                       d.count > 0 ? (d.totalTokens / d.count).toFixed(1) : '—';
                     return (
-                      <div className="rounded-md border border-gray-200 bg-white px-3 py-2 text-xs shadow-md space-y-0.5">
-                        <p className="font-medium text-gray-700">{d.label}</p>
-                        <p className="text-gray-600">
+                      <div className="rounded-md border border-border bg-white px-3 py-2 text-xs shadow-md space-y-0.5">
+                        <p className="font-medium text-foreground">{d.label}</p>
+                        <p className="text-muted-foreground">
                           Tokens:{' '}
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-foreground">
                             {d.totalTokens.toLocaleString()}
                           </span>
                         </p>
-                        <p className="text-gray-600">
+                        <p className="text-muted-foreground">
                           Requests:{' '}
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-foreground">
                             {d.count.toLocaleString()}
                           </span>
                         </p>
-                        <p className="text-gray-600">
+                        <p className="text-muted-foreground">
                           Tokens / request:{' '}
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-foreground">
                             {tpr}
                           </span>
                         </p>
@@ -1017,25 +1017,25 @@ function SparkUsageChartsContent({
                     const tpr =
                       d.count > 0 ? (d.totalTokens / d.count).toFixed(1) : '—';
                     return (
-                      <div className="rounded-md border border-gray-200 bg-white px-3 py-2 text-xs shadow-md space-y-0.5">
-                        <p className="font-medium text-gray-700">
+                      <div className="rounded-md border border-border bg-white px-3 py-2 text-xs shadow-md space-y-0.5">
+                        <p className="font-medium text-foreground">
                           {d.dateLabel} • {d.timeLabel}
                         </p>
-                        <p className="text-gray-600">
+                        <p className="text-muted-foreground">
                           Tokens:{' '}
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-foreground">
                             {d.totalTokens.toLocaleString()}
                           </span>
                         </p>
-                        <p className="text-gray-600">
+                        <p className="text-muted-foreground">
                           Requests:{' '}
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-foreground">
                             {d.count.toLocaleString()}
                           </span>
                         </p>
-                        <p className="text-gray-600">
+                        <p className="text-muted-foreground">
                           Tokens / request:{' '}
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-foreground">
                             {tpr}
                           </span>
                         </p>
@@ -1057,9 +1057,9 @@ function SparkUsageChartsContent({
           )}
 
           {variant === 'aggregated' && hasAnyData && (
-            <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50/80 p-4">
+            <div className="mt-4 rounded-lg border border-border bg-muted/50/80 p-4">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                <h4 className="text-sm font-medium text-gray-900">
+                <h4 className="text-sm font-medium text-foreground">
                   Top teams in this bucket
                 </h4>
                 <label className="flex cursor-pointer select-none items-center gap-2 shrink-0">
@@ -1069,12 +1069,12 @@ function SparkUsageChartsContent({
                     onChange={(e) => setShowAllTimeTopTeams(e.target.checked)}
                     className="accent-blue-600"
                   />
-                  <span className="text-xs text-gray-600">
+                  <span className="text-xs text-muted-foreground">
                     All time totals (per key)
                   </span>
                 </label>
               </div>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {showAllTimeTopTeams
                   ? allTimeTopTeamsSource === 'daily'
                     ? 'All keys ranked by total tokens, summed across every day in this report.'
@@ -1084,14 +1084,14 @@ function SparkUsageChartsContent({
                   : (resolvedBucket?.title ?? '—')}
               </p>
               {visibleTopTeamsRows.length === 0 ? (
-                <p className="mt-3 text-sm text-gray-500">
+                <p className="mt-3 text-sm text-muted-foreground">
                   No teams with usage in this bucket.
                 </p>
               ) : (
-                <div className="mt-3 overflow-hidden rounded-lg border border-gray-200 bg-white">
+                <div className="mt-3 overflow-hidden rounded-lg border border-border bg-white">
                   <div className="max-h-[22rem] overflow-y-auto overflow-x-auto">
                     <table className="w-full text-sm">
-                      <thead className="sticky top-0 z-10 bg-gray-50 text-left text-xs text-gray-500 shadow-sm">
+                      <thead className="sticky top-0 z-10 bg-muted/50 text-left text-xs text-muted-foreground shadow-sm">
                         <tr>
                           <th className="px-3 py-2 font-medium">Team</th>
                           <th className="px-3 py-2 font-medium">Scope</th>
@@ -1113,16 +1113,16 @@ function SparkUsageChartsContent({
                               key={row.keyId}
                               className="border-t border-gray-100"
                             >
-                              <td className="px-3 py-2 font-medium text-gray-900">
+                              <td className="px-3 py-2 font-medium text-foreground">
                                 {teamName}
                               </td>
-                              <td className="px-3 py-2 text-gray-600">
+                              <td className="px-3 py-2 text-muted-foreground">
                                 {scope ?? '—'}
                               </td>
-                              <td className="px-3 py-2 text-right tabular-nums text-gray-800">
+                              <td className="px-3 py-2 text-right tabular-nums text-foreground">
                                 {row.totalTokens.toLocaleString()}
                               </td>
-                              <td className="px-3 py-2 text-right tabular-nums text-gray-800">
+                              <td className="px-3 py-2 text-right tabular-nums text-foreground">
                                 {row.count.toLocaleString()}
                               </td>
                             </tr>
@@ -1137,7 +1137,7 @@ function SparkUsageChartsContent({
           )}
         </div>
       ) : (
-        <p className="text-sm text-gray-500">No usage data available yet.</p>
+        <p className="text-sm text-muted-foreground">No usage data available yet.</p>
       )}
     </div>
   );
@@ -1161,7 +1161,7 @@ function SparkKeyStatsPanel({ offeringId, sparkKeyId }: StatsPanel) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 py-6 text-sm text-gray-500">
+      <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading usage data…
       </div>
@@ -1205,7 +1205,7 @@ function SparkOfferingUsageOverview({ offeringId }: { offeringId: number }) {
 
   if (isLoading) {
     return (
-      <div className="mb-8 flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-8 text-sm text-gray-500">
+      <div className="mb-8 flex items-center gap-3 rounded-xl border border-border bg-white px-4 py-8 text-sm text-muted-foreground">
         <Loader2 className="h-5 w-5 shrink-0 animate-spin" />
         Loading offering usage…
       </div>
@@ -1222,16 +1222,16 @@ function SparkOfferingUsageOverview({ offeringId }: { offeringId: number }) {
   }
 
   return (
-    <div className="mb-8 overflow-hidden rounded-xl border border-gray-200 bg-white">
-      <div className="border-b border-gray-200 bg-gray-50 px-4 py-3">
-        <h2 className="text-sm font-semibold text-gray-900">Usage overview</h2>
-        <p className="mt-0.5 text-xs text-gray-500">
+    <div className="mb-8 overflow-hidden rounded-xl border border-border bg-white">
+      <div className="border-b border-border bg-muted/50 px-4 py-3">
+        <h2 className="text-sm font-semibold text-foreground">Usage overview</h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {agg.keyIds.length} key{agg.keyIds.length !== 1 ? 's' : ''} included
           {agg.lastUsedAt != null && (
             <>
               {' '}
               · Last used{' '}
-              <span className="text-gray-700">{formatDateTime(agg.lastUsedAt)}</span>
+              <span className="text-foreground">{formatDateTime(agg.lastUsedAt)}</span>
             </>
           )}
         </p>
@@ -1240,10 +1240,10 @@ function SparkOfferingUsageOverview({ offeringId }: { offeringId: number }) {
         <SparkUsageChartsContent stats={agg} variant="aggregated" />
         {agg.topUsers.length > 0 && (
           <div className="mt-8">
-            <h3 className="mb-3 text-sm font-medium text-gray-900">Top users</h3>
-            <div className="overflow-x-auto rounded-lg border border-gray-200">
+            <h3 className="mb-3 text-sm font-medium text-foreground">Top users</h3>
+            <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-left text-xs text-gray-500">
+                <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="px-3 py-2 font-medium">User</th>
                     <th className="px-3 py-2 font-medium">NetID</th>
@@ -1255,19 +1255,19 @@ function SparkOfferingUsageOverview({ offeringId }: { offeringId: number }) {
                 <tbody>
                   {agg.topUsers.map((u) => (
                     <tr key={u.userId} className="border-t border-gray-100">
-                      <td className="px-3 py-2 font-medium text-gray-900">
+                      <td className="px-3 py-2 font-medium text-foreground">
                         {topUserLabel(u)}
                       </td>
-                      <td className="px-3 py-2 text-gray-600">
+                      <td className="px-3 py-2 text-muted-foreground">
                         {u.netId ?? '—'}
                       </td>
-                      <td className="px-3 py-2 text-gray-600">
+                      <td className="px-3 py-2 text-muted-foreground">
                         {u.email ?? '—'}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-gray-800">
+                      <td className="px-3 py-2 text-right tabular-nums text-foreground">
                         {u.requestCount.toLocaleString()}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-gray-800">
+                      <td className="px-3 py-2 text-right tabular-nums text-foreground">
                         {u.totalTokens.toLocaleString()}
                       </td>
                     </tr>
@@ -1301,7 +1301,7 @@ function SparkKeyCopyButton({ secretKey }: { secretKey: string }) {
       variant="ghost"
       size="sm"
       onClick={onCopy}
-      className="h-7 px-2 text-xs text-gray-500 hover:text-blue-600"
+      className="h-7 px-2 text-xs text-muted-foreground hover:text-blue-600"
       title={copied ? 'Copied' : 'Copy API key'}
     >
       {copied ? (
@@ -1450,17 +1450,17 @@ function IssueKeysModal({
     >
       {results ? (
         <div className="space-y-4">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             Keys issued successfully. Summary:
           </p>
-          <div className="max-h-64 overflow-y-auto rounded-md border border-gray-200">
+          <div className="max-h-64 overflow-y-auto rounded-md border border-border">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50">
+              <thead className="bg-muted/50">
                 <tr>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
+                  <th className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">
                     Team
                   </th>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
+                  <th className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">
                     Status
                   </th>
                 </tr>
@@ -1468,7 +1468,7 @@ function IssueKeysModal({
               <tbody className="divide-y divide-gray-100">
                 {results.map((r) => (
                   <tr key={r.teamName}>
-                    <td className="px-4 py-2 font-medium text-gray-800">
+                    <td className="px-4 py-2 font-medium text-foreground">
                       {r.teamName}
                     </td>
                     <td className="px-4 py-2">
@@ -1499,7 +1499,7 @@ function IssueKeysModal({
 
           {/* Target */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Issue to
             </label>
             <div className="flex gap-4">
@@ -1516,7 +1516,7 @@ function IssueKeysModal({
                     onChange={() => setTarget(opt)}
                     className="accent-blue-600"
                   />
-                  <span className="text-sm text-gray-700">
+                  <span className="text-sm text-foreground">
                     {opt === 'all' ? 'All teams' : 'Selected teams'}
                   </span>
                 </label>
@@ -1527,19 +1527,19 @@ function IssueKeysModal({
           {/* Team selector */}
           {target === 'selected' && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Teams
               </label>
-              <div className="max-h-48 overflow-y-auto rounded-md border border-gray-200 divide-y divide-gray-100">
+              <div className="max-h-48 overflow-y-auto rounded-md border border-border divide-y divide-gray-100">
                 {teams.length === 0 ? (
-                  <p className="px-4 py-3 text-sm text-gray-500">
+                  <p className="px-4 py-3 text-sm text-muted-foreground">
                     No teams in this offering.
                   </p>
                 ) : (
                   teams.map((team) => (
                     <label
                       key={team.id}
-                      className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 cursor-pointer"
+                      className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 cursor-pointer"
                     >
                       <input
                         type="checkbox"
@@ -1547,7 +1547,7 @@ function IssueKeysModal({
                         onChange={() => toggleTeam(team.id)}
                         className="accent-blue-600"
                       />
-                      <span className="text-sm text-gray-800">{team.name}</span>
+                      <span className="text-sm text-foreground">{team.name}</span>
                     </label>
                   ))
                 )}
@@ -1557,7 +1557,7 @@ function IssueKeysModal({
 
           {/* Scope */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Scope
             </label>
             <select
@@ -1583,7 +1583,7 @@ function IssueKeysModal({
             />
             <label
               htmlFor="isSecret"
-              className="text-sm text-gray-700 cursor-pointer"
+              className="text-sm text-foreground cursor-pointer"
             >
               Store as secret (value hidden after issuance)
             </label>
@@ -1592,9 +1592,9 @@ function IssueKeysModal({
           {/* Rate limits */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 Token limit / minute
-                <span className="ml-1 font-normal text-gray-400">
+                <span className="ml-1 font-normal text-muted-foreground">
                   (optional)
                 </span>
               </label>
@@ -1608,9 +1608,9 @@ function IssueKeysModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 Token limit / hour
-                <span className="ml-1 font-normal text-gray-400">
+                <span className="ml-1 font-normal text-muted-foreground">
                   (optional)
                 </span>
               </label>
@@ -1721,7 +1721,7 @@ function RevokeConfirmModal({
             {error}
           </div>
         )}
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           {keyIds.length === 1
             ? 'Are you sure you want to revoke this key? This action cannot be undone.'
             : `Are you sure you want to revoke ${keyIds.length} keys? This action cannot be undone.`}
@@ -1730,7 +1730,7 @@ function RevokeConfirmModal({
           {keyLabels.map((label) => (
             <li
               key={label}
-              className="flex items-center gap-2 text-sm text-gray-800"
+              className="flex items-center gap-2 text-sm text-foreground"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-red-500 flex-shrink-0" />
               {label}
@@ -1832,7 +1832,7 @@ function ExpandableKeyRow({
     <>
       <tr
         className={cn(
-          'border-b border-gray-100 hover:bg-gray-50 transition-colors',
+          'border-b border-gray-100 hover:bg-muted/50 transition-colors',
           isSelected && 'bg-blue-50 hover:bg-blue-50',
         )}
       >
@@ -1853,18 +1853,18 @@ function ExpandableKeyRow({
         <td className="w-8 px-2 py-3">
           <button
             onClick={onToggleExpand}
-            className="flex items-center justify-center rounded p-0.5 hover:bg-gray-200 transition-colors"
+            className="flex items-center justify-center rounded p-0.5 hover:bg-border transition-colors"
             aria-label={isExpanded ? 'Collapse stats' : 'Expand stats'}
           >
             {isExpanded ? (
-              <ChevronDown className="h-4 w-4 text-gray-500" />
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
             ) : (
-              <ChevronRight className="h-4 w-4 text-gray-500" />
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
             )}
           </button>
         </td>
 
-        <td className="px-4 py-3 text-sm font-medium text-gray-900">
+        <td className="px-4 py-3 text-sm font-medium text-foreground">
           {teamName}
         </td>
 
@@ -1884,13 +1884,13 @@ function ExpandableKeyRow({
           )}
         </td>
 
-        <td className="px-4 py-3 text-sm text-gray-500">
+        <td className="px-4 py-3 text-sm text-muted-foreground">
           {sparkKey.limitTokensPerMinute != null
             ? sparkKey.limitTokensPerMinute.toLocaleString()
             : '—'}
         </td>
 
-        <td className="px-4 py-3 text-sm text-gray-500">
+        <td className="px-4 py-3 text-sm text-muted-foreground">
           {sparkKey.limitTokensPerHour != null
             ? sparkKey.limitTokensPerHour.toLocaleString()
             : '—'}
@@ -1920,7 +1920,7 @@ function ExpandableKeyRow({
               variant="ghost"
               size="sm"
               onClick={onToggleExpand}
-              className="h-7 px-2 text-xs text-gray-500 hover:text-blue-600"
+              className="h-7 px-2 text-xs text-muted-foreground hover:text-blue-600"
             >
               <BarChart2 className="h-3.5 w-3.5 mr-1" />
               Stats
@@ -1945,7 +1945,7 @@ function ExpandableKeyRow({
 
       {isExpanded && (
         <tr>
-          <td colSpan={8} className="bg-gray-50 px-6 py-5">
+          <td colSpan={8} className="bg-muted/50 px-6 py-5">
             <SparkKeyStatsPanel
               offeringId={offeringId}
               sparkKeyId={sparkKey.id}
@@ -2078,11 +2078,11 @@ export default function CourseSpark() {
 
   const SortIcon = ({ col }: { col: string }) => {
     if (sortKey !== col)
-      return <ChevronsUpDown className="h-3 w-3 text-gray-400" />;
+      return <ChevronsUpDown className="h-3 w-3 text-muted-foreground" />;
     return sortDir === 'asc' ? (
-      <ChevronUp className="h-3 w-3 text-gray-700" />
+      <ChevronUp className="h-3 w-3 text-foreground" />
     ) : (
-      <ChevronDown className="h-3 w-3 text-gray-700" />
+      <ChevronDown className="h-3 w-3 text-foreground" />
     );
   };
 
@@ -2146,7 +2146,7 @@ export default function CourseSpark() {
 
   if (!canManage) {
     return (
-      <div className="flex flex-1 items-center justify-center py-20 text-gray-500 text-sm">
+      <div className="flex flex-1 items-center justify-center py-20 text-muted-foreground text-sm">
         You do not have permission to view this page.
       </div>
     );
@@ -2158,9 +2158,9 @@ export default function CourseSpark() {
         {/* Page header */}
         <div className="mb-6 flex items-start justify-between">
           <div>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-muted-foreground">
               Manage Spark AI keys for{' '}
-              <span className="font-medium text-gray-700">{offeringLabel}</span>
+              <span className="font-medium text-foreground">{offeringLabel}</span>
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -2189,54 +2189,54 @@ export default function CourseSpark() {
         <SparkOfferingUsageOverview offeringId={offeringId} />
 
         {/* Table */}
-        <div className="rounded-xl border border-gray-200 overflow-hidden">
+        <div className="rounded-xl border border-border overflow-hidden">
           {isLoading ? (
-            <div className="flex items-center justify-center py-16 gap-3 text-gray-400">
+            <div className="flex items-center justify-center py-16 gap-3 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin" />
               <span className="text-sm">Loading Spark keys…</span>
             </div>
           ) : error ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-3 text-gray-500">
+            <div className="flex flex-col items-center justify-center py-16 gap-3 text-muted-foreground">
               <AlertTriangle className="h-6 w-6 text-red-400" />
               <p className="text-sm">Failed to load Spark keys.</p>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-muted-foreground">
                 {(error as any)?.message ?? 'Unknown error'}
               </p>
             </div>
           ) : !keys || keys.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-3 text-gray-400">
+            <div className="flex flex-col items-center justify-center py-16 gap-3 text-muted-foreground">
               <BarChart2 className="h-10 w-10 text-gray-200" />
-              <p className="text-sm font-medium text-gray-500">
+              <p className="text-sm font-medium text-muted-foreground">
                 No Spark keys issued yet
               </p>
               <p className="text-xs">Click "Issue Keys" to get started.</p>
             </div>
           ) : (
             <>
-              <div className="border-b border-gray-200 bg-gray-50 px-4 py-3">
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-500 mb-2">
+              <div className="border-b border-border bg-muted/50 px-4 py-3">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">
                   Active keys (totals)
                 </p>
-                <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2 text-sm text-gray-800">
+                <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2 text-sm text-foreground">
                   <span>
                     <span className="font-semibold tabular-nums">
                       {activeKeysAggregate.count}
                     </span>{' '}
-                    <span className="text-gray-600">
+                    <span className="text-muted-foreground">
                       key{activeKeysAggregate.count !== 1 ? 's' : ''}
                     </span>
                   </span>
                   <span>
-                    <span className="text-gray-500">Σ limit / min</span>{' '}
-                    <span className="font-medium tabular-nums text-gray-900">
+                    <span className="text-muted-foreground">Σ limit / min</span>{' '}
+                    <span className="font-medium tabular-nums text-foreground">
                       {activeKeysAggregate.hasAnyTpm
                         ? activeKeysAggregate.totalTpm.toLocaleString()
                         : '—'}
                     </span>
                   </span>
                   <span>
-                    <span className="text-gray-500">Σ limit / hr</span>{' '}
-                    <span className="font-medium tabular-nums text-gray-900">
+                    <span className="text-muted-foreground">Σ limit / hr</span>{' '}
+                    <span className="font-medium tabular-nums text-foreground">
                       {activeKeysAggregate.hasAnyTph
                         ? activeKeysAggregate.totalTph.toLocaleString()
                         : '—'}
@@ -2247,7 +2247,7 @@ export default function CourseSpark() {
 
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-gray-50 border-b border-gray-200">
+                  <thead className="bg-muted/50 border-b border-border">
                     <tr>
                       <th className="w-10 px-4 py-3">
                         <input
@@ -2272,7 +2272,7 @@ export default function CourseSpark() {
                         <th
                           key={col}
                           onClick={() => handleSort(col)}
-                          className="px-4 py-3 text-left text-xs font-medium text-gray-500 cursor-pointer select-none hover:bg-gray-100"
+                          className="px-4 py-3 text-left text-xs font-medium text-muted-foreground cursor-pointer select-none hover:bg-muted"
                         >
                           <div className="flex items-center gap-1.5">
                             {label}
@@ -2280,7 +2280,7 @@ export default function CourseSpark() {
                           </div>
                         </th>
                       ))}
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
                         Actions
                       </th>
                     </tr>
@@ -2290,7 +2290,7 @@ export default function CourseSpark() {
                       <tr>
                         <td
                           colSpan={8}
-                          className="px-4 py-10 text-center text-sm text-gray-500"
+                          className="px-4 py-10 text-center text-sm text-muted-foreground"
                         >
                           No active keys. Issue new keys or check revoked keys
                           below.
@@ -2315,28 +2315,28 @@ export default function CourseSpark() {
               </div>
 
               {deactivatedKeys.length > 0 && (
-                <div className="border-t border-gray-200">
+                <div className="border-t border-border">
                   <button
                     type="button"
                     onClick={() => setRevokedSectionOpen((o) => !o)}
-                    className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                    className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-medium text-foreground hover:bg-muted/50 transition-colors"
                     aria-expanded={revokedSectionOpen}
                   >
                     <ChevronDown
                       className={cn(
-                        'h-4 w-4 shrink-0 text-gray-500 transition-transform',
+                        'h-4 w-4 shrink-0 text-muted-foreground transition-transform',
                         revokedSectionOpen && 'rotate-180',
                       )}
                     />
                     Revoked keys
-                    <span className="rounded-full bg-gray-200 px-2 py-0.5 text-xs font-normal text-gray-700 tabular-nums">
+                    <span className="rounded-full bg-border px-2 py-0.5 text-xs font-normal text-foreground tabular-nums">
                       {deactivatedKeys.length}
                     </span>
                   </button>
                   {revokedSectionOpen && (
-                    <div className="overflow-x-auto border-t border-gray-100 bg-gray-50/60">
+                    <div className="overflow-x-auto border-t border-gray-100 bg-muted/50/60">
                       <table className="w-full">
-                        <thead className="border-b border-gray-200 bg-gray-100">
+                        <thead className="border-b border-border bg-muted">
                           <tr>
                             <th className="w-10 px-4 py-3" aria-hidden />
                             <th className="w-8 px-2 py-3" />
@@ -2352,7 +2352,7 @@ export default function CourseSpark() {
                               <th
                                 key={col}
                                 onClick={() => handleSort(col)}
-                                className="px-4 py-3 text-left text-xs font-medium text-gray-500 cursor-pointer select-none hover:bg-gray-200/80"
+                                className="px-4 py-3 text-left text-xs font-medium text-muted-foreground cursor-pointer select-none hover:bg-border/80"
                               >
                                 <div className="flex items-center gap-1.5">
                                   {label}
@@ -2360,7 +2360,7 @@ export default function CourseSpark() {
                                 </div>
                               </th>
                             ))}
-                            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">
+                            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
                               Actions
                             </th>
                           </tr>
@@ -2391,7 +2391,7 @@ export default function CourseSpark() {
 
         {/* Summary footer */}
         {keys && keys.length > 0 && (
-          <p className="mt-3 text-xs text-gray-400">
+          <p className="mt-3 text-xs text-muted-foreground">
             {activeKeys.length} active · {keys.length - activeKeys.length}{' '}
             revoked · {keys.length} total
           </p>

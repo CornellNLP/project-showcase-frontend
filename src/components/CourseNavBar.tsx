@@ -196,11 +196,6 @@ function CourseNavBarComponent({
                   variant={viewAsStudent ? 'default' : 'outline'}
                   size="sm"
                   onClick={toggleViewAsStudent}
-                  className={
-                    viewAsStudent
-                      ? 'bg-red-700 hover:bg-red-800 text-white'
-                      : ''
-                  }
                 >
                   {viewAsStudent ? (
                     <span className="flex items-center gap-2">

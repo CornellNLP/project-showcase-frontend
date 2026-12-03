@@ -19,7 +19,7 @@ type FirebaseUserListener = (user: FirebaseUser | null) => void
 const firebaseUserListeners = new Set<FirebaseUserListener>()
 let firebaseUserSnapshot: FirebaseUser | null = auth.currentUser
 let authUnsubscribe: (() => void) | null = null
-let hasInitializedLoading = false
+let authListenerPending = false
 let lastSyncedToken: string | null = null
 let syncInFlightToken: string | null = null
 let syncInFlightPromise: Promise<void> | null = null
@@ -50,6 +50,32 @@ const fetchUserProfile = async (dispatch: AppDispatch) => {
   }
 
   await profileFetchPromise
+}
+
+const SIGNED_OUT_KEY = 'showcase:signed-out'
+
+/**
+ * Firebase persistence can be unavailable (private mode, partitioned storage,
+ * popup auth). The backend refresh cookie still identifies the session, so
+ * restore the access token from it before treating the user as signed out.
+ */
+const restoreSessionFromRefreshCookie = async (dispatch: AppDispatch) => {
+  if (localStorage.getItem(SIGNED_OUT_KEY) === '1') {
+    return false
+  }
+
+  try {
+    const response = await services.auth.refreshToken()
+    const accessToken = response.data?.accessToken
+    if (!accessToken) return false
+
+    tokenManager.setToken(accessToken)
+    await fetchUserProfile(dispatch)
+    dispatch(setLoading(false))
+    return true
+  } catch {
+    return false
+  }
 }
 
 const shouldSyncUser = (idToken: string) => {
@@ -99,32 +125,38 @@ const handleSignedOut = (dispatch: AppDispatch) => {
 }
 
 const ensureAuthListener = (dispatch: AppDispatch) => {
-  if (authUnsubscribe) {
+  if (authUnsubscribe || authListenerPending) {
     return
   }
 
-  authUnsubscribe = onIdTokenChanged(auth, async (user) => {
-    notifyFirebaseListeners(user)
+  // Keep protected routes in a loading state until Firebase has restored the
+  // persisted session. onIdTokenChanged can emit null before restoration,
+  // which must not be treated as a sign-out.
+  authListenerPending = true
+  dispatch(setLoading(true))
 
-    if (!hasInitializedLoading) {
-      dispatch(setLoading(true))
-      hasInitializedLoading = true
-    }
+  void auth.authStateReady().then(() => {
+    authListenerPending = false
+    authUnsubscribe = onIdTokenChanged(auth, async (user) => {
+      notifyFirebaseListeners(user)
+      dispatch(setError(null))
 
-    dispatch(setError(null))
-
-    if (user) {
-      try {
-        const idToken = await user.getIdToken()
-        await syncUserProfile(idToken, dispatch)
-      } catch (error) {
-        console.error('Error syncing user:', error)
-        dispatch(setError('Failed to sync user profile'))
-        dispatch(setLoading(false))
+      if (user) {
+        try {
+          const idToken = await user.getIdToken()
+          await syncUserProfile(idToken, dispatch)
+        } catch (error) {
+          console.error('Error syncing user:', error)
+          dispatch(setError('Failed to sync user profile'))
+          dispatch(setLoading(false))
+        }
+      } else {
+        const restored = await restoreSessionFromRefreshCookie(dispatch)
+        if (!restored) {
+          handleSignedOut(dispatch)
+        }
       }
-    } else {
-      handleSignedOut(dispatch)
-    }
+    })
   })
 }
 
@@ -159,6 +191,7 @@ export const useAuth = () => {
     dispatch(setError(null))
     try {
       await signInWithPopup(auth, googleProvider)
+      localStorage.removeItem(SIGNED_OUT_KEY)
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Sign-in failed'
       dispatch(setError(errorMessage))
@@ -169,6 +202,9 @@ export const useAuth = () => {
   const signOutUser = async () => {
     dispatch(setError(null))
     try {
+      // Keep an explicit sign-out sticky: the refresh cookie may still be
+      // valid, but the app must not auto-restore the session.
+      localStorage.setItem(SIGNED_OUT_KEY, '1')
       localStorage.removeItem('firebase_token')
       // Clear access token from memory
       tokenManager.clearToken()

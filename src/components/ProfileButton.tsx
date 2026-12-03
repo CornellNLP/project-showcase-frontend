@@ -84,18 +84,20 @@ export function ProfileButton() {
 
       {/* Profile Dropdown Menu */}
       {isProfileOpen && (
-        <div className="absolute right-0 top-full mt-2 w-56 bg-white border border-gray-200 rounded-md shadow-lg z-50">
-          <div className="p-4 border-b border-gray-100">
+        <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-lg">
+          <div className="border-b border-border p-4">
             <div className="flex items-center gap-3">
               <Avatar className="h-10 w-10">
                 <AvatarImage src="" alt={getDisplayName()} />
                 <AvatarFallback>{getUserInitials()}</AvatarFallback>
               </Avatar>
-              <div className='flex flex-col items-end'>
-                <p className="text-sm font-medium text-gray-900">
+              <div className="flex min-w-0 flex-col items-start">
+                <p className="truncate text-sm font-medium text-foreground">
                   {getDisplayName()}
                 </p>
-                <p className="text-xs text-gray-500">{user.email}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {user.email}
+                </p>
               </div>
             </div>
           </div>
@@ -109,7 +111,7 @@ export function ProfileButton() {
                   navigate('/admin');
                   setIsProfileOpen(false);
                 }}
-                className="w-full justify-start gap-2 hover:bg-gray-100"
+                className="w-full justify-start gap-2 hover:bg-accent hover:text-accent-foreground"
               >
                 <Settings className="h-4 w-4" />
                 Admin Dashboard
@@ -119,7 +121,7 @@ export function ProfileButton() {
               variant="ghost"
               size="sm"
               onClick={handleLogout}
-              className="w-full justify-start gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+              className="w-full justify-start gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               <LogOut className="h-4 w-4" />
               Sign Out

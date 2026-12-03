@@ -37,20 +37,17 @@ export function CourseOfferingsBySemester({
       {sortedSemesters.map((semester) => (
         <div
           key={semester.id}
-          className="border border-gray-200 rounded-xl p-6 bg-gradient-to-br from-gray-50 to-white shadow-sm"
+          className="rounded-xl border bg-card p-6 shadow-sm"
         >
           {/* Semester Header */}
-          <div className="flex items-center justify-between pb-4 mb-5 border-b border-gray-200">
+          <div className="mb-5 flex items-center justify-between border-b pb-4">
             <div className="flex items-center gap-3">
-              <div className="w-1.5 h-8 bg-gradient-to-b from-red-600 to-red-700 rounded-full"></div>
-              <h3 className="text-xl font-bold text-gray-900">
+              <div className="h-7 w-1 rounded-full bg-red-700" />
+              <h3 className="text-lg font-semibold tracking-tight text-foreground">
                 {formatSemesterShortName(semester)}
               </h3>
             </div>
-            <Badge
-              variant="outline"
-              className="text-sm font-semibold border-red-200 text-red-700 bg-red-50"
-            >
+            <Badge variant="secondary" className="text-sm font-medium">
               {offeringsBySemester[semester.id].length} course
               {offeringsBySemester[semester.id].length !== 1 ? 's' : ''}
             </Badge>

@@ -1112,7 +1112,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                   size="sm"
                   onClick={handleCancelEditName}
                   disabled={isUpdatingName}
-                  className="h-6 w-6 p-0 text-gray-600 hover:text-gray-700 hover:bg-gray-50"
+                  className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground hover:bg-muted/50"
                 >
                   <X className="h-3 w-3" />
                 </Button>
@@ -1130,7 +1130,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                   onClick={() =>
                     handleStartEditName(enrollment.userId, currentName)
                   }
-                  className="h-5 w-5 p-0 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                  className="h-5 w-5 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
                 >
                   <Pencil className="h-3 w-3" />
                 </Button>
@@ -1223,7 +1223,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                   size="sm"
                   onClick={handleCancelEditName}
                   disabled={isUpdatingName}
-                  className="h-6 w-6 p-0 text-gray-600 hover:text-gray-700 hover:bg-gray-50"
+                  className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground hover:bg-muted/50"
                 >
                   <X className="h-3 w-3" />
                 </Button>
@@ -1241,7 +1241,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                   onClick={() =>
                     handleStartEditName(enrollment.userId, currentName)
                   }
-                  className="h-5 w-5 p-0 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                  className="h-5 w-5 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
                 >
                   <Pencil className="h-3 w-3" />
                 </Button>
@@ -1413,7 +1413,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
         /* Course Settings Content */
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
           <aside
-            className="lg:w-56 shrink-0 border-b lg:border-b-0 lg:border-r border-gray-200 lg:pr-8 pb-4 lg:pb-0"
+            className="lg:w-56 shrink-0 border-b lg:border-b-0 lg:border-r border-border lg:pr-8 pb-4 lg:pb-0"
             aria-label="Settings sections"
           >
             <nav className="flex flex-row lg:flex-col gap-1 lg:gap-2">
@@ -1423,7 +1423,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                 className={cn(
                   'flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-left transition-colors',
                   settingsSection === 'students'
-                    ? 'bg-red-700 text-white shadow-sm'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-muted-foreground hover:bg-muted/70'
                 )}
               >
@@ -1436,7 +1436,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                 className={cn(
                   'flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-left transition-colors',
                   settingsSection === 'staff'
-                    ? 'bg-red-700 text-white shadow-sm'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-muted-foreground hover:bg-muted/70'
                 )}
               >
@@ -1449,7 +1449,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                 className={cn(
                   'flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-left transition-colors',
                   settingsSection === 'manage'
-                    ? 'bg-red-700 text-white shadow-sm'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-muted-foreground hover:bg-muted/70'
                 )}
               >
@@ -1500,8 +1500,8 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                           getRowKey={(enrollment) => enrollment.userId}
                           defaultSortKey="teamsBadges"
                           defaultSortDirection="asc"
-                          headerClassName="bg-gray-50 sticky top-0"
-                          rowClassName="hover:bg-gray-50 border-b last:border-b-0"
+                          headerClassName="bg-muted/50 sticky top-0"
+                          rowClassName="hover:bg-muted/50 border-b last:border-b-0"
                         />
                       </div>
                     </div>
@@ -1509,13 +1509,13 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
 
                   <div className="flex items-center gap-4 pt-4">
                     <div className="flex-1 h-px bg-gray-200"></div>
-                    <span className="text-sm text-gray-500 font-medium">
+                    <span className="text-sm text-muted-foreground font-medium">
                       Viewers
                     </span>
                     <div className="flex-1 h-px bg-gray-200"></div>
                   </div>
 
-                  <div className="space-y-3 rounded-md border border-gray-100 bg-muted/30 p-4">
+                  <div className="space-y-3 rounded-md border border-border bg-muted/30 p-4">
                     <div className="flex items-start gap-2">
                       <Eye className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                       <p className="text-sm text-muted-foreground leading-relaxed">
@@ -1550,8 +1550,8 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                           columns={buildEnrollmentColumns(false, canOfferingAdmin)}
                           data={viewerEnrollments}
                           getRowKey={(enrollment) => enrollment.userId}
-                          headerClassName="bg-gray-50 sticky top-0"
-                          rowClassName="hover:bg-gray-50 border-b last:border-b-0"
+                          headerClassName="bg-muted/50 sticky top-0"
+                          rowClassName="hover:bg-muted/50 border-b last:border-b-0"
                         />
                       </div>
                     </div>
@@ -1601,8 +1601,8 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                             columns={buildEnrollmentColumns(false, canOfferingAdmin)}
                             data={instructorEnrollments}
                             getRowKey={(enrollment) => enrollment.userId}
-                            headerClassName="bg-gray-50 sticky top-0"
-                            rowClassName="hover:bg-gray-50 border-b last:border-b-0"
+                            headerClassName="bg-muted/50 sticky top-0"
+                            rowClassName="hover:bg-muted/50 border-b last:border-b-0"
                           />
                         </div>
                       </div>
@@ -1666,8 +1666,8 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                             columns={buildEnrollmentColumns(true, canOfferingAdmin)}
                             data={taEnrollments}
                             getRowKey={(enrollment) => enrollment.userId}
-                            headerClassName="bg-gray-50 sticky top-0"
-                            rowClassName="hover:bg-gray-50 border-b last:border-b-0"
+                            headerClassName="bg-muted/50 sticky top-0"
+                            rowClassName="hover:bg-muted/50 border-b last:border-b-0"
                           />
                         </div>
                       </div>
@@ -1745,7 +1745,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
 
                     <div className="flex items-center gap-4">
                       <div className="flex-1 h-px bg-gray-200"></div>
-                      <span className="text-sm text-gray-500 font-medium">
+                      <span className="text-sm text-muted-foreground font-medium">
                         OR
                       </span>
                       <div className="flex-1 h-px bg-gray-200"></div>
@@ -1769,7 +1769,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                       </Button>
 
                       {showAddEnrollments && (
-                        <div className="space-y-3 p-4 border rounded-lg bg-gray-50">
+                        <div className="space-y-3 p-4 border rounded-lg bg-muted/50">
                           <div>
                             <label className="text-sm font-medium block mb-2">
                               User Information (one per line)
@@ -1858,7 +1858,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                           return (
                             <label
                               key={offeringOption.id}
-                              className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-md cursor-pointer"
+                              className="flex items-center gap-3 p-2 hover:bg-muted/50 rounded-md cursor-pointer"
                             >
                               <input
                                 type="checkbox"
@@ -1888,7 +1888,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                       <Button
                         onClick={handleSaveVisibilitySettings}
                         disabled={courseOfferingsUpdating}
-                        className="bg-red-700 hover:bg-red-800 text-white"
+                        className=""
                       >
                         {courseOfferingsUpdating
                           ? 'Saving...'
@@ -1920,9 +1920,9 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                       </div>
 
                       {/* Current Status Display */}
-                      <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-md border">
+                      <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-md border">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-gray-700">
+                          <span className="text-sm font-medium text-foreground">
                             Current Status:
                           </span>
                           {offering?.settings?.serverLocked ? (
@@ -2057,7 +2057,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                       offering.settings.project_tags.length > 0 && (
                         <div className="flex items-center gap-4">
                           <div className="flex-1 h-px bg-gray-200"></div>
-                          <span className="text-sm text-gray-500 font-medium">
+                          <span className="text-sm text-muted-foreground font-medium">
                             Create New Tag
                           </span>
                           <div className="flex-1 h-px bg-gray-200"></div>
@@ -2085,7 +2085,7 @@ student2@cornell.edu,STUDENT,Jane Smith,Team A`;
                       <Button
                         onClick={handleTagProjects}
                         disabled={isTagging || !tagInput.trim()}
-                        className="bg-red-700 hover:bg-red-800 text-white"
+                        className=""
                       >
                         <Tag className="h-4 w-4 mr-2" />
                         {isTagging ? 'Tagging...' : 'Tag All Projects'}

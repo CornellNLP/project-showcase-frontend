@@ -667,14 +667,14 @@ export default function Admin() {
     return (
       <div key={team.id} className="border-b">
         <div
-          className="flex items-center px-4 py-3 hover:bg-gray-50 cursor-pointer"
+          className="flex items-center px-4 py-3 hover:bg-muted/50 cursor-pointer"
           onClick={() => toggleTeamExpanded(team.id)}
         >
           <div className="w-8">
             {isExpanded ? (
-              <ChevronDown className="h-4 w-4 text-gray-500" />
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
             ) : (
-              <ChevronRight className="h-4 w-4 text-gray-500" />
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
             )}
           </div>
           <div className="flex-1">
@@ -688,12 +688,12 @@ export default function Admin() {
           </Badge>
         </div>
         {isExpanded && (
-          <div className="bg-gray-50 border-t">
+          <div className="bg-muted/50 border-t">
             <SortableTable
               columns={projectColumns}
               data={projects}
               getRowKey={(project) => project.id}
-              headerClassName="bg-gray-100"
+              headerClassName="bg-muted"
               rowClassName="border-t hover:bg-white"
             />
           </div>
@@ -703,7 +703,22 @@ export default function Admin() {
   };
 
   if (!user || user.role !== 'ADMIN') {
-    return null;
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16">
+        <div className="rounded-xl border bg-card p-8 text-center shadow-sm">
+          <h1 className="text-xl font-semibold tracking-tight">
+            Admin access required
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            This page is limited to site administrators. Course-level admin
+            tools are available from the course page.
+          </p>
+          <Button className="mt-6" onClick={() => navigate('/courses')}>
+            Back to Courses
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   const totalProjects = projectsData?.totalProjects ?? 0;
@@ -754,7 +769,7 @@ export default function Admin() {
                   ? `${cpuDetails.currentLoadPercent.toFixed(1)}%`
                   : '—'}
               </div>
-              <div className="mt-2 h-2 w-full rounded-full bg-gray-100">
+              <div className="mt-2 h-2 w-full rounded-full bg-muted">
                 <div
                   className={`h-2 rounded-full ${progressColorClass(
                     cpuDetails?.currentLoadPercent ?? 0
@@ -815,7 +830,7 @@ export default function Admin() {
                                 : '—'}
                             </div>
                           </div>
-                          <div className="mt-1 h-1.5 w-full rounded-full bg-gray-100">
+                          <div className="mt-1 h-1.5 w-full rounded-full bg-muted">
                             <div
                             className={`h-1.5 rounded-full ${progressColorClass(
                               c.loadPercent ?? 0
@@ -869,7 +884,7 @@ export default function Admin() {
                 <div className="text-[11px] text-muted-foreground tabular-nums w-10">
                   Mem
                 </div>
-                <div className="h-2 w-full rounded-full bg-gray-100">
+                <div className="h-2 w-full rounded-full bg-muted">
                   <div
                     className={`h-2 rounded-full ${progressColorClass(
                       memoryDetails?.percentUsed ?? 0
@@ -889,7 +904,7 @@ export default function Admin() {
                     <div className="text-[11px] text-muted-foreground tabular-nums w-10">
                       Swp
                     </div>
-                    <div className="h-1 w-full rounded-full bg-gray-100">
+                    <div className="h-1 w-full rounded-full bg-muted">
                       <div
                         className={`h-1 rounded-full ${progressColorClass(
                           memoryDetails.swapPercentUsed
@@ -966,7 +981,7 @@ export default function Admin() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50">
+                  <thead className="bg-muted/50">
                     <tr className="text-left">
                       <th className="px-4 py-2 font-medium">Mount</th>
                       <th className="px-4 py-2 font-medium">FS</th>

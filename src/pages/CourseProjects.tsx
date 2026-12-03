@@ -135,7 +135,7 @@ export default function CourseProjects() {
       <Badge
         className={`${
           variants[status] || 'bg-gray-100 text-gray-800 border-gray-200'
-        } border cursor-default pointer-events-none`}
+        } cursor-default whitespace-nowrap border pointer-events-none`}
       >
         {getStatusIcon(status)}
         <span className="ml-1 capitalize">{displayStatus}</span>
@@ -250,9 +250,9 @@ export default function CourseProjects() {
                   <Button
                     size="sm"
                     onClick={() => setIsNewTeamModalOpen(true)}
-                    className="bg-red-700 hover:bg-red-800 text-white"
+                    className="gap-1.5"
                   >
-                    <Plus className="h-4 w-4 mr-2" />
+                    <Plus className="h-4 w-4" />
                     Add Team
                   </Button>
                 )}
@@ -346,18 +346,21 @@ export default function CourseProjects() {
                             canOpenAnyTeamDashboard || isTeamMember;
 
                           return (
-                            <div className="flex flex-col gap-0">
+                            <div className="flex items-center gap-2">
                               {team.hallOfFame && (
-                                <Badge className="bg-gradient-to-r from-amber-500 to-yellow-500 text-white border-none hover:from-amber-600 hover:to-yellow-600 w-fit">
-                                  <Star className="h-3 w-3 mr-1 fill-white" />
-                                  Hall of Fame
-                                </Badge>
+                                <span
+                                  title="Hall of Fame"
+                                  aria-label="Hall of Fame"
+                                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600"
+                                >
+                                  <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                                </span>
                               )}
                               <div className="flex items-center gap-2">
                                 {canAccess ? (
                                   <button
                                     onClick={handleTeamNameClick}
-                                    className="font-medium text-left hover:text-blue-600 hover:underline cursor-pointer transition-colors"
+                                    className="cursor-pointer text-left font-medium transition-colors hover:text-primary hover:underline"
                                   >
                                     {team.name}
                                   </button>
@@ -376,7 +379,7 @@ export default function CourseProjects() {
                                         setEditingTeam(team);
                                         setIsEditTeamModalOpen(true);
                                       }}
-                                      className="h-7 w-7 p-0 text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                                      className="h-7 w-7 p-0 text-muted-foreground hover:bg-muted hover:text-foreground"
                                     >
                                       <Pencil className="h-3.5 w-3.5" />
                                     </Button>
@@ -422,8 +425,9 @@ export default function CourseProjects() {
                       {
                         key: 'lastUpdated',
                         label: 'Last Updated',
-                        headerClassName: 'border-r',
-                        cellClassName: 'border-r text-muted-foreground',
+                        headerClassName: 'hidden border-r md:table-cell',
+                        cellClassName:
+                          'hidden border-r text-muted-foreground md:table-cell',
                         accessor: (team) => {
                           const latestProject =
                             team.projects && team.projects.length > 0
@@ -455,13 +459,13 @@ export default function CourseProjects() {
                               : null;
                           const lastDeployed = latestProject?.deployedAt || null;
                           return lastDeployed
-                            ? new Date(lastDeployed).toLocaleString()
-                            : 'Not deployed';
+                            ? new Date(lastDeployed).toLocaleDateString()
+                            : '—';
                         },
                       },
                       {
                         key: 'projectLink',
-                        label: 'Project Link',
+                        label: 'Links',
                         headerClassName: 'border-l',
                         cellClassName: 'border-l',
                         sortable: false,
@@ -476,12 +480,16 @@ export default function CourseProjects() {
                               latestProject.gitHubLink
                             : null;
                           const isDeployed = lastDeployed !== null;
+                          const isRunning =
+                            getProjectStatus(team) === 'running';
 
                           return (
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5">
                               <Button
                                 variant="outline"
-                                size="sm"
+                                size="icon"
+                                title="Open project"
+                                aria-label="Open project"
                                 onClick={() => {
                                   const projectUrl = getProjectUrl(team);
                                   window.open(
@@ -490,23 +498,17 @@ export default function CourseProjects() {
                                     'noopener,noreferrer'
                                   );
                                 }}
-                                disabled={
-                                  !isDeployed ||
-                                  getProjectStatus(team) !== 'running'
-                                }
-                                className={`flex items-center gap-2 ${
-                                  getProjectStatus(team) !== 'running'
-                                    ? 'opacity-50 cursor-not-allowed text-gray-500'
-                                    : ''
-                                }`}
+                                disabled={!isDeployed || !isRunning}
+                                className="h-8 w-8"
                               >
                                 <ExternalLink className="h-4 w-4" />
-                                Open Project
                               </Button>
                               {isDeployed && githubUrl && (
                                 <Button
                                   variant="outline"
-                                  size="sm"
+                                  size="icon"
+                                  title="Open GitHub repository"
+                                  aria-label="Open GitHub repository"
                                   onClick={() => {
                                     window.open(
                                       githubUrl,
@@ -514,10 +516,9 @@ export default function CourseProjects() {
                                       'noopener,noreferrer'
                                     );
                                   }}
-                                  className="flex items-center gap-2"
+                                  className="h-8 w-8"
                                 >
                                   <Github className="h-4 w-4" />
-                                  GitHub
                                 </Button>
                               )}
                             </div>
@@ -528,12 +529,8 @@ export default function CourseProjects() {
                     data={sortedTeams}
                     getRowKey={(team) => team.id}
                     className="border-collapse"
-                    headerClassName="bg-gray-50"
-                    rowClassName={(team) =>
-                      team.hallOfFame
-                        ? 'border-b hover:bg-yellow-50 bg-gradient-to-r from-yellow-50 to-amber-50 border-l-4 border-l-amber-500 shadow-[0_0_0_1px_rgb(217,119,6,0.3)]'
-                        : 'border-b hover:bg-gray-50'
-                    }
+                    headerClassName="bg-muted/50"
+                    rowClassName={() => 'border-b hover:bg-muted/50'}
                   />
                 </div>
               )}

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Plus } from 'lucide-react';
 
@@ -31,9 +31,16 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   className = '',
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
+  const [dropdownPosition, setDropdownPosition] = useState({
+    top: 0,
+    left: 0,
+    width: 0,
+  });
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const selectId = useId();
+  const listboxId = useId();
+  const labelId = useId();
 
   // Calculate dropdown position when opened
   useEffect(() => {
@@ -117,22 +124,34 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   return (
     <div className={`relative ${className}`}>
       {label && (
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label
+          id={labelId}
+          htmlFor={selectId}
+          className="mb-1 block text-sm font-medium text-foreground"
+        >
           {label}
         </label>
       )}
 
       <button
         ref={triggerRef}
+        id={selectId}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full h-10 px-3 py-2 text-left bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 flex items-center justify-between gap-2"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? listboxId : undefined}
+        className="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-2 text-left text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        <span className={`flex-1 min-w-0 ${selectedOption ? 'text-gray-900' : 'text-gray-500'} truncate`}>
+        <span
+          className={`min-w-0 flex-1 truncate ${
+            selectedOption ? 'text-foreground' : 'text-muted-foreground'
+          }`}
+        >
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDown
-          className={`h-4 w-4 text-gray-400 transition-transform shrink-0 ${
+          className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${
             isOpen ? 'rotate-180' : ''
           }`}
         />
@@ -142,7 +161,10 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         createPortal(
           <div
             ref={dropdownRef}
-            className="fixed z-[70] bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto"
+            id={listboxId}
+            role="listbox"
+            aria-labelledby={label ? labelId : undefined}
+            className="fixed z-[70] max-h-60 overflow-auto rounded-md border border-border bg-popover text-popover-foreground shadow-lg"
             style={{
               top: dropdownPosition.top,
               left: dropdownPosition.left,
@@ -150,11 +172,11 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
             }}
           >
             {showAddButton && (
-              <div className="border-b border-gray-200">
+              <div className="border-b border-border">
                 <button
                   type="button"
                   onClick={handleAddClick}
-                  className="w-full px-3 py-2 text-left text-sm text-blue-600 hover:bg-blue-50 flex items-center gap-2"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-primary hover:bg-accent"
                 >
                   <Plus className="h-4 w-4" />
                   {addButtonText}
@@ -163,20 +185,28 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
             )}
 
             <div className="py-1">
-              {options.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => handleOptionClick(option.value)}
-                  className={`w-full px-3 py-2 text-left text-sm hover:bg-gray-100 flex items-center ${
-                    option.value === value
-                      ? 'bg-blue-50 text-blue-900 font-medium'
-                      : 'text-gray-900'
-                  }`}
-                >
-                  <span className="truncate">{option.label}</span>
-                </button>
-              ))}
+              {options.length === 0 ? (
+                <p className="px-3 py-2 text-sm text-muted-foreground">
+                  No options available
+                </p>
+              ) : (
+                options.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="option"
+                    aria-selected={option.value === value}
+                    onClick={() => handleOptionClick(option.value)}
+                    className={`flex w-full items-center px-3 py-2 text-left text-sm hover:bg-accent ${
+                      option.value === value
+                        ? 'bg-accent font-medium text-accent-foreground'
+                        : 'text-popover-foreground'
+                    }`}
+                  >
+                    <span className="truncate">{option.label}</span>
+                  </button>
+                ))
+              )}
             </div>
           </div>,
           document.body
