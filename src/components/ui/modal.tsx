@@ -1,4 +1,10 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
 import { X } from 'lucide-react';
 import { Button } from './button';
 
@@ -13,8 +19,25 @@ interface ModalProps {
   zIndex?: number;
 }
 
-// Nested modals (e.g. offering -> new semester) must not unlock body scroll
-// when the inner modal closes.
+// Track open modals so only the topmost one renders the dark overlay. Nested
+// modals (e.g. offering -> new semester) otherwise dim and blur twice.
+let modalStack: string[] = [];
+const modalStackListeners = new Set<() => void>();
+
+const subscribeModalStack = (listener: () => void) => {
+  modalStackListeners.add(listener);
+  return () => {
+    modalStackListeners.delete(listener);
+  };
+};
+
+const getModalStackSnapshot = () => modalStack;
+
+const notifyModalStack = () => {
+  modalStackListeners.forEach((listener) => listener());
+};
+
+// Nested modals must not unlock body scroll when the inner modal closes.
 let bodyLockCount = 0;
 
 const lockBodyScroll = () => {
@@ -42,10 +65,36 @@ export const Modal: React.FC<ModalProps> = ({
   zIndex = 50,
 }) => {
   const titleId = useId();
+  const modalId = useId();
   const modalRef = useRef<HTMLDivElement>(null);
+  const stack = useSyncExternalStore(
+    subscribeModalStack,
+    getModalStackSnapshot,
+    getModalStackSnapshot
+  );
+  const isTopModal = stack[stack.length - 1] === modalId;
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+
+    modalStack = [...modalStack, modalId];
+    notifyModalStack();
+
+    return () => {
+      modalStack = modalStack.filter((id) => id !== modalId);
+      notifyModalStack();
+    };
+  }, [isOpen, modalId]);
 
   useEffect(() => {
     if (!isOpen) return;
+
+    lockBodyScroll();
+    return () => unlockBodyScroll();
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !isTopModal) return;
 
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -54,14 +103,14 @@ export const Modal: React.FC<ModalProps> = ({
     };
 
     document.addEventListener('keydown', handleEscape);
-    lockBodyScroll();
-    modalRef.current?.focus();
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isOpen, isTopModal, onClose]);
 
-    return () => {
-      document.removeEventListener('keydown', handleEscape);
-      unlockBodyScroll();
-    };
-  }, [isOpen, onClose]);
+  useEffect(() => {
+    if (isOpen && isTopModal) {
+      modalRef.current?.focus();
+    }
+  }, [isOpen, isTopModal]);
 
   if (!isOpen) return null;
 
@@ -83,12 +132,14 @@ export const Modal: React.FC<ModalProps> = ({
       className="fixed inset-0 flex items-center justify-center"
       style={{ zIndex }}
     >
-      {/* Overlay */}
-      <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-        onClick={handleOverlayClick}
-        style={{ zIndex: zIndex - 1 }}
-      />
+      {/* Only the topmost modal dims the page once. */}
+      {isTopModal && (
+        <div
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+          onClick={handleOverlayClick}
+          style={{ zIndex: zIndex - 1 }}
+        />
+      )}
 
       {/* Modal */}
       <div
