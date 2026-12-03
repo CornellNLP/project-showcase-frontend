@@ -703,7 +703,22 @@ export default function Admin() {
   };
 
   if (!user || user.role !== 'ADMIN') {
-    return null;
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16">
+        <div className="rounded-xl border bg-card p-8 text-center shadow-sm">
+          <h1 className="text-xl font-semibold tracking-tight">
+            Admin access required
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            This page is limited to site administrators. Course-level admin
+            tools are available from the course page.
+          </p>
+          <Button className="mt-6" onClick={() => navigate('/courses')}>
+            Back to Courses
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   const totalProjects = projectsData?.totalProjects ?? 0;
