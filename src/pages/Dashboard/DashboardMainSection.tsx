@@ -825,10 +825,14 @@ export default function DashboardMainSection({
       <div className="max-w-4xl mx-auto space-y-6 w-full">
         {/* Header */}
         <div className="space-y-4">
-          <div className="flex items-center gap-3">
-            {getStatusBadge(projectStatus)}
-            <h1 className="text-3xl font-bold text-gray-900">{team.name}</h1>
-            <div className="flex items-center gap-2 ml-auto">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                {team.name}
+              </h1>
+              {getStatusBadge(projectStatus)}
+            </div>
+            <div className="flex items-center gap-2">
               {(() => {
                 // Get project URL using the container name as-is (containers are accessed by their network name)
                 const siteUrl =
@@ -895,7 +899,7 @@ export default function DashboardMainSection({
                 ? (latestProject as any).githubUrl || latestProject.gitHubLink
                 : null;
               return githubUrl ? (
-                <div className="flex items-center gap-2 text-blue-600">
+                <div className="flex items-center gap-2 text-primary">
                   <Github className="h-4 w-4" />
                   <a
                     href={githubUrl}

@@ -1,4 +1,3 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { formatSemesterShortName } from '@/lib/semesterUtils';
 import { CourseOfferingsGrid } from './CourseOfferingsGrid';
@@ -26,88 +25,56 @@ export function CourseOfferingsList({
 }: CourseOfferingsListProps) {
   if (isLoading) {
     return (
-      <Card className="border-0 shadow-none">
-        <CardContent className="px-0">
-          <p className="text-muted-foreground">Loading course offerings...</p>
-        </CardContent>
-      </Card>
+      <div className="py-16 text-center text-sm text-muted-foreground">
+        Loading course offerings…
+      </div>
     );
   }
 
   if (error) {
     return (
-      <Card className="border-0 shadow-none">
-        <CardContent className="px-0">
-          <p className="text-red-500">Error loading course offerings: {error}</p>
-        </CardContent>
-      </Card>
+      <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+        Could not load course offerings: {error}
+      </div>
     );
   }
 
   if (!offerings || offerings.length === 0) {
     return (
-      <Card className="border-0 shadow-none">
-        <CardHeader className="px-0">
-          <CardTitle className="text-left">
-            {selectedSemesterId && semesters
-              ? `${formatSemesterShortName(
-                  semesters.find(
-                    (s) => s.id.toString() === selectedSemesterId
-                  ) || null
-                )} Courses`
-              : 'All Course Offerings'}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="px-0">
-          <div className="text-center py-8">
-            <p className="text-muted-foreground mb-4">
-              {selectedSemesterId
-                ? `No course offerings found for the selected semester.`
-                : 'No course offerings found.'}
-            </p>
-            {isAdmin && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onAddCourse}
-              >
-                Add Course
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
-    <Card className="border-0 shadow-none">
-      <CardHeader className="px-0">
-        <CardTitle className="text-left">
+      <div className="rounded-lg border border-dashed p-10 text-center">
+        <p className="text-sm font-medium text-foreground">
+          No course offerings yet
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
           {selectedSemesterId && semesters
-            ? `${formatSemesterShortName(
+            ? `Nothing is scheduled for ${formatSemesterShortName(
                 semesters.find(
                   (s) => s.id.toString() === selectedSemesterId
                 ) || null
-              )} Courses`
-            : 'All Course Offerings'}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="px-0">
-        {selectedSemesterId ? (
-          <CourseOfferingsGrid
-            offerings={offerings}
-            isAdmin={isAdmin}
-          />
-        ) : semesters ? (
-          <CourseOfferingsBySemester
-            offerings={offerings}
-            semesters={semesters}
-            isAdmin={isAdmin}
-          />
-        ) : null}
-      </CardContent>
-    </Card>
-  );
-}
+              )}.`
+            : 'Course offerings will appear here once they are created.'}
+        </p>
+        {isAdmin && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onAddCourse}
+            className="mt-4"
+          >
+            Add Course
+          </Button>
+        )}
+      </div>
+    );
+  }
 
+  return selectedSemesterId ? (
+    <CourseOfferingsGrid offerings={offerings} isAdmin={isAdmin} />
+  ) : semesters ? (
+    <CourseOfferingsBySemester
+      offerings={offerings}
+      semesters={semesters}
+      isAdmin={isAdmin}
+    />
+  ) : null;
+}

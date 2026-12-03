@@ -1,5 +1,6 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { useNavigate } from 'react-router-dom';
 import type { CourseOffering } from '@/services';
 
 interface CourseCellProps {
@@ -7,68 +8,60 @@ interface CourseCellProps {
   isAdmin: boolean;
 }
 
+const roleStyles: Record<string, string> = {
+  INSTRUCTOR: 'border-blue-200 bg-blue-50 text-blue-700',
+  TA: 'border-indigo-200 bg-indigo-50 text-indigo-700',
+  STUDENT: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  VIEWER: 'border-slate-200 bg-slate-50 text-slate-600',
+};
+
+const roleLabels: Record<string, string> = {
+  INSTRUCTOR: 'Instructor',
+  TA: 'TA',
+  STUDENT: 'Student',
+  VIEWER: 'Viewer',
+};
+
 export function CourseCell({ offering, isAdmin }: CourseCellProps) {
-  const navigate = useNavigate();
-
-  const handleCourseClick = () => {
-    navigate(`/courses/${offering.id}`);
-  };
-
-  // Get badge styling based on user role
-  const getRoleBadgeClassName = () => {
-    switch (offering.userRole) {
-      case 'INSTRUCTOR':
-        return 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700 border-transparent';
-      case 'TA':
-        return 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700 border-transparent';
-      case 'STUDENT':
-        return 'bg-green-600 text-white border-green-600 hover:bg-green-700 border-transparent';
-      case 'VIEWER':
-        return 'bg-gray-500 text-white border-gray-500 hover:bg-gray-600 border-transparent';
-      default:
-        return '';
-    }
-  };
-
-  const getRoleLabel = () => {
-    switch (offering.userRole) {
-      case 'INSTRUCTOR':
-        return 'Instructor';
-      case 'TA':
-        return 'TA';
-      case 'STUDENT':
-        return 'Student';
-      case 'VIEWER':
-        return 'Viewer';
-      default:
-        return null;
-    }
-  };
+  const role = offering.userRole;
+  const roleLabel = role ? roleLabels[role] : null;
+  const roleClass = role ? roleStyles[role] : '';
 
   return (
-    <div
-      className="bg-white border border-gray-200 rounded-lg cursor-pointer hover:shadow-md hover:border-gray-300 transition-all duration-200 p-6 flex flex-col gap-3"
-      onClick={handleCourseClick}
+    <Link
+      to={`/courses/${offering.id}`}
+      className="group flex min-h-[9.5rem] flex-col justify-between rounded-lg border bg-card p-5 transition-colors hover:border-foreground/20 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
-      {/* Course Code */}
-      <div className="flex items-center justify-between">
-        <h4 className="font-bold text-lg text-gray-900">
-          {offering.course?.department} {offering.course?.number}
-        </h4>
-        {offering.userRole && !isAdmin && (
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {offering.course?.department}
+          </p>
+          <h3 className="mt-1 text-lg font-semibold tracking-tight text-foreground">
+            {offering.course?.number}
+          </h3>
+        </div>
+        {roleLabel && !isAdmin && (
           <Badge
             variant="outline"
-            className={`text-xs font-medium ${getRoleBadgeClassName()}`}
+            className={`shrink-0 text-xs font-medium ${roleClass}`}
           >
-            {getRoleLabel()}
+            {roleLabel}
           </Badge>
         )}
       </div>
 
-      {/* Course Name */}
-      <p className="text-gray-600 text-sm line-clamp-2 leading-relaxed">
+      <p
+        className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground"
+        title={offering.course?.name}
+      >
         {offering.course?.name}
       </p>
-    </div>
+
+      <div className="mt-4 flex items-center text-sm font-medium text-foreground">
+        Open course
+        <ArrowRight className="ml-1.5 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+      </div>
+    </Link>
   );
 }

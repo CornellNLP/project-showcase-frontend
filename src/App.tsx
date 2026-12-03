@@ -48,13 +48,15 @@ function AppContent() {
     !location.pathname.startsWith('/not-found/') &&
     !location.pathname.startsWith('/admin');
 
+  const isLoginPage = location.pathname === '/login';
+
   return (
     <div className="min-h-svh">
       {/* Global Header - Always visible except on login page */}
       <GlobalHeader />
 
       {shouldShowNav && <NavBar />}
-      <main className="mx-auto max-w-6xl">
+      <main className={isLoginPage ? '' : 'mx-auto max-w-6xl'}>
         <Routes>
           <Route path="/courses" element={<Courses />} />
           <Route path="/courses/:offeringId" element={<CourseLayout />}>
