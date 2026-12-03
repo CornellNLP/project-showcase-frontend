@@ -346,15 +346,15 @@ export default function CourseProjects() {
                             canOpenAnyTeamDashboard || isTeamMember;
 
                           return (
-                            <div className="flex flex-col gap-0">
+                            <div className="flex items-center gap-2">
                               {team.hallOfFame && (
-                                <Badge
-                                  variant="outline"
-                                  className="w-fit border-amber-200 bg-amber-50 text-amber-700"
+                                <span
+                                  title="Hall of Fame"
+                                  aria-label="Hall of Fame"
+                                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600"
                                 >
-                                  <Star className="mr-1 h-3 w-3 fill-amber-500 text-amber-500" />
-                                  Hall of Fame
-                                </Badge>
+                                  <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                                </span>
                               )}
                               <div className="flex items-center gap-2">
                                 {canAccess ? (
@@ -425,8 +425,9 @@ export default function CourseProjects() {
                       {
                         key: 'lastUpdated',
                         label: 'Last Updated',
-                        headerClassName: 'border-r',
-                        cellClassName: 'border-r text-muted-foreground',
+                        headerClassName: 'hidden border-r md:table-cell',
+                        cellClassName:
+                          'hidden border-r text-muted-foreground md:table-cell',
                         accessor: (team) => {
                           const latestProject =
                             team.projects && team.projects.length > 0
@@ -464,7 +465,7 @@ export default function CourseProjects() {
                       },
                       {
                         key: 'projectLink',
-                        label: 'Project Link',
+                        label: 'Links',
                         headerClassName: 'border-l',
                         cellClassName: 'border-l',
                         sortable: false,
@@ -479,12 +480,16 @@ export default function CourseProjects() {
                               latestProject.gitHubLink
                             : null;
                           const isDeployed = lastDeployed !== null;
+                          const isRunning =
+                            getProjectStatus(team) === 'running';
 
                           return (
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5">
                               <Button
                                 variant="outline"
-                                size="sm"
+                                size="icon"
+                                title="Open project"
+                                aria-label="Open project"
                                 onClick={() => {
                                   const projectUrl = getProjectUrl(team);
                                   window.open(
@@ -493,23 +498,17 @@ export default function CourseProjects() {
                                     'noopener,noreferrer'
                                   );
                                 }}
-                                disabled={
-                                  !isDeployed ||
-                                  getProjectStatus(team) !== 'running'
-                                }
-                                className={`flex items-center gap-2 ${
-                                  getProjectStatus(team) !== 'running'
-                                    ? 'opacity-50 cursor-not-allowed text-gray-500'
-                                    : ''
-                                }`}
+                                disabled={!isDeployed || !isRunning}
+                                className="h-8 w-8"
                               >
                                 <ExternalLink className="h-4 w-4" />
-                                Open Project
                               </Button>
                               {isDeployed && githubUrl && (
                                 <Button
                                   variant="outline"
-                                  size="sm"
+                                  size="icon"
+                                  title="Open GitHub repository"
+                                  aria-label="Open GitHub repository"
                                   onClick={() => {
                                     window.open(
                                       githubUrl,
@@ -517,10 +516,9 @@ export default function CourseProjects() {
                                       'noopener,noreferrer'
                                     );
                                   }}
-                                  className="flex items-center gap-2"
+                                  className="h-8 w-8"
                                 >
                                   <Github className="h-4 w-4" />
-                                  GitHub
                                 </Button>
                               )}
                             </div>

@@ -213,19 +213,19 @@ export function SortableTable<T>({
     if (column.sortable === false) return null;
 
     if (sortKey !== columnKey) {
-      return <ChevronsUpDown className="h-3 w-3 text-gray-400" />;
+      return <ChevronsUpDown className="h-3 w-3 text-muted-foreground" />;
     }
 
     return sortDirection === 'asc' ? (
-      <ChevronUp className="h-3 w-3 text-gray-700" />
+      <ChevronUp className="h-3 w-3 text-foreground" />
     ) : (
-      <ChevronDown className="h-3 w-3 text-gray-700" />
+      <ChevronDown className="h-3 w-3 text-foreground" />
     );
   };
 
   return (
     <table className={cn('w-full border-collapse', className)}>
-      <thead className={cn('bg-gray-50', headerClassName)}>
+      <thead className={cn('bg-muted/50', headerClassName)}>
         <tr>
           {columns.map((column) => {
             const isSortable = column.sortable !== false;
@@ -240,9 +240,9 @@ export function SortableTable<T>({
               <th
                 key={column.key}
                 className={cn(
-                  'px-4 py-2 text-xs font-medium text-gray-500',
+                  'px-4 py-2 text-xs font-medium text-muted-foreground',
                   alignClass,
-                  isSortable && 'cursor-pointer select-none hover:bg-gray-100',
+                  isSortable && 'cursor-pointer select-none hover:bg-muted',
                   column.headerClassName
                 )}
                 onClick={() => handleSort(column.key, column)}
