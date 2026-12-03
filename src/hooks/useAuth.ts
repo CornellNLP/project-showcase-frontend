@@ -52,6 +52,32 @@ const fetchUserProfile = async (dispatch: AppDispatch) => {
   await profileFetchPromise
 }
 
+const SIGNED_OUT_KEY = 'showcase:signed-out'
+
+/**
+ * Firebase persistence can be unavailable (private mode, partitioned storage,
+ * popup auth). The backend refresh cookie still identifies the session, so
+ * restore the access token from it before treating the user as signed out.
+ */
+const restoreSessionFromRefreshCookie = async (dispatch: AppDispatch) => {
+  if (localStorage.getItem(SIGNED_OUT_KEY) === '1') {
+    return false
+  }
+
+  try {
+    const response = await services.auth.refreshToken()
+    const accessToken = response.data?.accessToken
+    if (!accessToken) return false
+
+    tokenManager.setToken(accessToken)
+    await fetchUserProfile(dispatch)
+    dispatch(setLoading(false))
+    return true
+  } catch {
+    return false
+  }
+}
+
 const shouldSyncUser = (idToken: string) => {
   const hasUser = store.getState().user.user !== null
   const hasAccessToken = tokenManager.getToken() !== null
@@ -125,7 +151,10 @@ const ensureAuthListener = (dispatch: AppDispatch) => {
           dispatch(setLoading(false))
         }
       } else {
-        handleSignedOut(dispatch)
+        const restored = await restoreSessionFromRefreshCookie(dispatch)
+        if (!restored) {
+          handleSignedOut(dispatch)
+        }
       }
     })
   })
@@ -162,6 +191,7 @@ export const useAuth = () => {
     dispatch(setError(null))
     try {
       await signInWithPopup(auth, googleProvider)
+      localStorage.removeItem(SIGNED_OUT_KEY)
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Sign-in failed'
       dispatch(setError(errorMessage))
@@ -172,6 +202,9 @@ export const useAuth = () => {
   const signOutUser = async () => {
     dispatch(setError(null))
     try {
+      // Keep an explicit sign-out sticky: the refresh cookie may still be
+      // valid, but the app must not auto-restore the session.
+      localStorage.setItem(SIGNED_OUT_KEY, '1')
       localStorage.removeItem('firebase_token')
       // Clear access token from memory
       tokenManager.clearToken()

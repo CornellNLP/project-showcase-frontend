@@ -25,6 +25,24 @@ export default defineConfig(({ mode }) => {
           // Keep the browser session on localhost instead of the production
           // cookie domain, so refresh-token calls work during local dev.
           cookieDomainRewrite: '',
+          configure: (proxy) => {
+            proxy.on('proxyRes', (proxyRes) => {
+              const setCookie = proxyRes.headers['set-cookie'];
+              if (!setCookie) return;
+
+              // The production cookie is Secure + SameSite=Strict. Over
+              // http://localhost those attributes make the rotated refresh
+              // cookie unreliable, which causes intermittent logouts.
+              const rewrite = (cookie: string) =>
+                cookie
+                  .replace(/;\s*Secure/gi, '')
+                  .replace(/;\s*SameSite=Strict/gi, '; SameSite=Lax');
+
+              proxyRes.headers['set-cookie'] = (
+                Array.isArray(setCookie) ? setCookie : [setCookie]
+              ).map(rewrite);
+            });
+          },
           rewrite: (path) => path.replace(/^\/api/, ''),
         },
       },
