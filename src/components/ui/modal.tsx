@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 import { Button } from './button';
 
@@ -13,6 +13,24 @@ interface ModalProps {
   zIndex?: number;
 }
 
+// Nested modals (e.g. offering -> new semester) must not unlock body scroll
+// when the inner modal closes.
+let bodyLockCount = 0;
+
+const lockBodyScroll = () => {
+  if (bodyLockCount === 0) {
+    document.body.style.overflow = 'hidden';
+  }
+  bodyLockCount += 1;
+};
+
+const unlockBodyScroll = () => {
+  bodyLockCount = Math.max(0, bodyLockCount - 1);
+  if (bodyLockCount === 0) {
+    document.body.style.overflow = '';
+  }
+};
+
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
@@ -23,23 +41,25 @@ export const Modal: React.FC<ModalProps> = ({
   closeOnOverlayClick = true,
   zIndex = 50,
 }) => {
-  // Handle escape key
+  const titleId = useId();
+  const modalRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape') {
         onClose();
       }
     };
 
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape);
-      // Prevent body scroll when modal is open
-      document.body.style.overflow = 'hidden';
-    }
+    document.addEventListener('keydown', handleEscape);
+    lockBodyScroll();
+    modalRef.current?.focus();
 
     return () => {
       document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
+      unlockBodyScroll();
     };
   }, [isOpen, onClose]);
 
@@ -59,7 +79,10 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center" style={{ zIndex }}>
+    <div
+      className="fixed inset-0 flex items-center justify-center"
+      style={{ zIndex }}
+    >
       {/* Overlay */}
       <div
         className="fixed inset-0 bg-black/50 backdrop-blur-sm"
@@ -69,18 +92,26 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal */}
       <div
-        className={`relative w-full ${sizeClasses[size]} mx-4 max-h-[90vh] overflow-hidden rounded-lg bg-white shadow-xl`}
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`relative mx-4 max-h-[90vh] w-full overflow-hidden rounded-lg border bg-card text-card-foreground shadow-xl outline-none ${sizeClasses[size]}`}
         style={{ zIndex }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+        <div className="flex items-center justify-between border-b px-6 py-4">
+          <h2 id={titleId} className="text-lg font-semibold text-foreground">
+            {title}
+          </h2>
           {showCloseButton && (
             <Button
               variant="ghost"
               size="sm"
               onClick={onClose}
               className="h-8 w-8 p-0"
+              aria-label="Close"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -108,7 +139,7 @@ export const ModalFooter: React.FC<ModalFooterProps> = ({
 }) => {
   return (
     <div
-      className={`flex items-center justify-end gap-3 border-t border-gray-200 px-6 py-4 ${className}`}
+      className={`flex items-center justify-end gap-3 border-t px-6 py-4 ${className}`}
     >
       {children}
     </div>

@@ -124,7 +124,9 @@ export default function Courses() {
           selectedSemesterId={selectedSemesterId}
           semesters={semesters}
           isAdmin={isAdmin}
-          onAddCourse={() => setIsNewCourseOfferingModalOpen(true)}
+          onCreateOffering={() => setIsNewCourseOfferingModalOpen(true)}
+          onCreateCourse={() => setIsNewCourseModalOpen(true)}
+          onCreateSemester={() => setIsNewSemesterModalOpen(true)}
         />
 
         <SemesterSelector
@@ -132,7 +134,6 @@ export default function Courses() {
           semesters={semesters}
           isAdmin={isAdmin}
           onSemesterChange={handleSemesterChange}
-          onAddSemester={() => setIsNewSemesterModalOpen(true)}
           onEditSemester={handleEditSemester}
         />
       </div>
@@ -145,7 +146,7 @@ export default function Courses() {
         isLoading={offeringsLoading}
         error={offeringsError}
         isAdmin={isAdmin}
-        onAddCourse={() => setIsNewCourseOfferingModalOpen(true)}
+        onCreateOffering={() => setIsNewCourseOfferingModalOpen(true)}
       />
 
       {/* Modals */}
@@ -164,6 +165,7 @@ export default function Courses() {
         onCloseEditCourse={handleCloseModals}
         onNewCourseClick={() => setIsNewCourseModalOpen(true)}
         onNewSemesterClick={() => setIsNewSemesterModalOpen(true)}
+        onOpenOffering={() => setIsNewCourseOfferingModalOpen(true)}
         onEditCourseClick={handleEditCourse}
         onEditSemesterClick={handleEditSemesterFromOffering}
       />

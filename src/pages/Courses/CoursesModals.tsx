@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { useAppDispatch } from '@/store/hooks';
+import { setSelectedSemesterId } from '@/store/slices/coursesUiSlice';
 import { fetchCourses } from '@/store/thunks/coursesThunks';
 import { fetchCourseOfferings } from '@/store/thunks/courseOfferingsThunks';
 import { fetchSemesters } from '@/store/thunks/semestersThunks';
@@ -26,6 +28,7 @@ interface CoursesModalsProps {
   onCloseEditCourse: () => void;
   onNewCourseClick: () => void;
   onNewSemesterClick: () => void;
+  onOpenOffering: () => void;
   onEditCourseClick?: (courseId: number) => void;
   onEditSemesterClick?: (semesterId: number) => void;
 }
@@ -45,8 +48,16 @@ export function CoursesModals({
   onCloseEditCourse,
   onNewCourseClick,
   onNewSemesterClick,
+  onOpenOffering,
 }: CoursesModalsProps) {
   const dispatch = useAppDispatch();
+
+  // When a course/semester is created from inside the offering modal, select
+  // it there automatically so the user does not have to find it again.
+  const [createdCourseId, setCreatedCourseId] = useState<string | null>(null);
+  const [createdSemesterId, setCreatedSemesterId] = useState<string | null>(
+    null
+  );
 
   return (
     <>
@@ -56,10 +67,10 @@ export function CoursesModals({
           onCloseNewSemester();
           await dispatch(fetchSemesters());
         }}
-        onSuccess={() => {
+        onSuccess={(semester) => {
+          dispatch(setSelectedSemesterId(String(semester.id)));
           if (isNewCourseOfferingModalOpen) {
-            dispatch(fetchCourses());
-            dispatch(fetchSemesters());
+            setCreatedSemesterId(String(semester.id));
           }
         }}
       />
@@ -76,9 +87,12 @@ export function CoursesModals({
           onCloseNewCourse();
           await dispatch(fetchCourses());
         }}
-        onSuccess={() => {
-          if (isNewCourseOfferingModalOpen) {
-            dispatch(fetchCourses());
+        onSuccess={(course) => {
+          setCreatedCourseId(String(course.id));
+          // From the top-level Create menu, continue into the offering flow
+          // with the new template preselected.
+          if (!isNewCourseOfferingModalOpen) {
+            onOpenOffering();
           }
         }}
       />
@@ -86,11 +100,20 @@ export function CoursesModals({
       <NewCourseOfferingModal
         isOpen={isNewCourseOfferingModalOpen}
         onClose={async () => {
+          setCreatedCourseId(null);
+          setCreatedSemesterId(null);
           onCloseNewCourseOffering();
           await dispatch(fetchCourseOfferings(undefined));
         }}
         onNewCourseClick={onNewCourseClick}
         onNewSemesterClick={onNewSemesterClick}
+        presetCourseId={createdCourseId}
+        presetSemesterId={createdSemesterId}
+        onCreated={(offering) => {
+          if (offering?.semesterId) {
+            dispatch(setSelectedSemesterId(String(offering.semesterId)));
+          }
+        }}
       />
 
       <EditCourseModal

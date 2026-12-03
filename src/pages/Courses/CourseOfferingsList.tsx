@@ -11,7 +11,7 @@ interface CourseOfferingsListProps {
   isLoading: boolean;
   error: string | null;
   isAdmin: boolean;
-  onAddCourse: () => void;
+  onCreateOffering: () => void;
 }
 
 export function CourseOfferingsList({
@@ -21,7 +21,7 @@ export function CourseOfferingsList({
   isLoading,
   error,
   isAdmin,
-  onAddCourse,
+  onCreateOffering,
 }: CourseOfferingsListProps) {
   if (isLoading) {
     return (
@@ -58,10 +58,10 @@ export function CourseOfferingsList({
           <Button
             variant="outline"
             size="sm"
-            onClick={onAddCourse}
+            onClick={onCreateOffering}
             className="mt-4"
           >
-            Add Course
+            New course offering
           </Button>
         )}
       </div>

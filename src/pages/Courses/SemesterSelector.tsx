@@ -8,7 +8,6 @@ interface SemesterSelectorProps {
   semesters: Semester[] | null;
   isAdmin: boolean;
   onSemesterChange: (semesterId: string) => void;
-  onAddSemester: () => void;
   onEditSemester: (semester: Semester) => void;
 }
 
@@ -17,7 +16,6 @@ export function SemesterSelector({
   semesters,
   isAdmin,
   onSemesterChange,
-  onAddSemester,
   onEditSemester,
 }: SemesterSelectorProps) {
   const handleEditClick = () => {
@@ -52,9 +50,6 @@ export function SemesterSelector({
           })),
         ]}
         placeholder="Select a semester"
-        showAddButton={isAdmin}
-        onAddClick={onAddSemester}
-        addButtonText="Add New Semester"
         className="w-full sm:w-80"
       />
 
