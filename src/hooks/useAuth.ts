@@ -19,7 +19,7 @@ type FirebaseUserListener = (user: FirebaseUser | null) => void
 const firebaseUserListeners = new Set<FirebaseUserListener>()
 let firebaseUserSnapshot: FirebaseUser | null = auth.currentUser
 let authUnsubscribe: (() => void) | null = null
-let hasInitializedLoading = false
+let authListenerPending = false
 let lastSyncedToken: string | null = null
 let syncInFlightToken: string | null = null
 let syncInFlightPromise: Promise<void> | null = null
@@ -99,32 +99,35 @@ const handleSignedOut = (dispatch: AppDispatch) => {
 }
 
 const ensureAuthListener = (dispatch: AppDispatch) => {
-  if (authUnsubscribe) {
+  if (authUnsubscribe || authListenerPending) {
     return
   }
 
-  authUnsubscribe = onIdTokenChanged(auth, async (user) => {
-    notifyFirebaseListeners(user)
+  // Keep protected routes in a loading state until Firebase has restored the
+  // persisted session. onIdTokenChanged can emit null before restoration,
+  // which must not be treated as a sign-out.
+  authListenerPending = true
+  dispatch(setLoading(true))
 
-    if (!hasInitializedLoading) {
-      dispatch(setLoading(true))
-      hasInitializedLoading = true
-    }
+  void auth.authStateReady().then(() => {
+    authListenerPending = false
+    authUnsubscribe = onIdTokenChanged(auth, async (user) => {
+      notifyFirebaseListeners(user)
+      dispatch(setError(null))
 
-    dispatch(setError(null))
-
-    if (user) {
-      try {
-        const idToken = await user.getIdToken()
-        await syncUserProfile(idToken, dispatch)
-      } catch (error) {
-        console.error('Error syncing user:', error)
-        dispatch(setError('Failed to sync user profile'))
-        dispatch(setLoading(false))
+      if (user) {
+        try {
+          const idToken = await user.getIdToken()
+          await syncUserProfile(idToken, dispatch)
+        } catch (error) {
+          console.error('Error syncing user:', error)
+          dispatch(setError('Failed to sync user profile'))
+          dispatch(setLoading(false))
+        }
+      } else {
+        handleSignedOut(dispatch)
       }
-    } else {
-      handleSignedOut(dispatch)
-    }
+    })
   })
 }
 
